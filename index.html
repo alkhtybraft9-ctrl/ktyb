@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0F2942" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>نظام مؤسسة مرمرة التعليمية المتكامل | Final Gold ERP v3.0</title>
+  <title>نظام مؤسسة مرمرة التعليمية المتكامل | Final Gold ERP v3.1</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -151,6 +151,16 @@
     .badge-success { background: #DCFCE7; color: var(--success); }
     .badge-danger { background: #FEE2E2; color: var(--danger); }
     .badge-warning { background: #FEF3C7; color: var(--warning); }
+    .badge-info { background: #E0F2FE; color: var(--navy); }
+
+    .teacher-row-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--turquoise);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
 
     .scan-box {
       background: linear-gradient(135deg, #F0FDF9 0%, #E0F2FE 100%);
@@ -353,13 +363,25 @@
               📥 استيراد من Excel
               <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importStudentsExcel(event)">
             </label>
-            <button class="btn btn-navy btn-sm" onclick="printBatchCardsA4()">🖨️ طباعة جماعية A4 (8 بطاقات)</button>
+            <button class="btn btn-navy btn-sm" onclick="printBatchCardsA4()">🖨️ طباعة جماعية مزدوجة (طالب + ولي أمر)</button>
           </div>
         </div>
         <div class="form-grid">
-          <div class="form-group"><label>كود الطالب *</label><input type="text" id="stuCode" placeholder="1001"></div>
+          <div class="form-group">
+            <label>كود الطالب * (تلقائي)</label>
+            <div style="display:flex; gap:5px;">
+              <input type="text" id="stuCode" placeholder="1001" style="flex:1; font-weight:800; color:var(--navy);">
+              <button type="button" class="btn btn-gold btn-sm" onclick="setNextStudentCode()" title="توليد الكود التالي">🔄</button>
+            </div>
+          </div>
           <div class="form-group"><label>اسم الطالب الكامل *</label><input type="text" id="stuName" placeholder="الاسم الثلاثي"></div>
           <div class="form-group"><label>الصف والشعبة *</label><input type="text" id="stuClass" placeholder="بكالوريا علمي - أ"></div>
+          <div class="form-group">
+            <label>المجموعة الدراسية</label>
+            <select id="stuGroupSelect">
+              <option value="">-- اختر المجموعة (اختياري) --</option>
+            </select>
+          </div>
           <div class="form-group"><label>واتساب ولي الأمر *</label><input type="text" id="stuPhone" placeholder="9639xxxxxxxx"></div>
           <div class="form-group"><label>القسط الأساسي ($)</label><input type="number" id="stuTotalFee" value="0"></div>
           <div class="form-group"><label>الخصم ($)</label><input type="number" id="stuDiscount" value="0"></div>
@@ -368,20 +390,23 @@
           <div class="form-group"><label>تاريخ الاستحقاق</label><input type="date" id="stuDueDate"></div>
           <div class="form-group"><label>خط الباص / المنطقة</label><input type="text" id="stuBusLine" placeholder="طريق حلب / تلالين..."></div>
         </div>
-        <button class="btn btn-primary" onclick="saveStudent()">💾 حفظ بيانات الطالب</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveStudent()">💾 حفظ بيانات الطالب</button>
+          <button class="btn btn-navy" onclick="resetStudentForm()">➕ طالب جديد (تفريغ الحقول)</button>
+        </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h3>قائمة الطلاب (اضغط على "ملف 360°" لعرض السجل الكامل أو التعديل/الحذف)</h3>
-          <div style="display:flex; gap:8px;">
-            <select id="stuClassPrintFilter"><option value="">كل الصفوف</option></select>
-            <input type="text" id="stuSearch" placeholder="بحث بالاسم أو الكود..." onkeyup="renderStudentsTable()">
+          <h3>قائمة الطلاب</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="stuClassPrintFilter" onchange="renderStudentsTable()"><option value="">كل الصفوف</option></select>
+            <input type="text" id="stuSearch" placeholder="بحث بالاسم أو الكود أو المجموعة..." onkeyup="renderStudentsTable()">
           </div>
         </div>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>الكود</th><th>الاسم</th><th>الصف</th><th>خط الباص</th><th>الصافي</th><th>المتبقي</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <thead><tr><th>الكود</th><th>الاسم</th><th>الصف</th><th>المجموعة</th><th>خط الباص</th><th>الصافي</th><th>المتبقي</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody id="studentsTableBody"></tbody>
           </table>
         </div>
@@ -407,27 +432,41 @@
       </div>
     </div>
 
-    <!-- القسم 5: المعلمون والمجموعات -->
+    <!-- القسم 5: المعلمون والمجموعات (علاقة متعددة Many-to-Many) -->
     <div id="groups" class="section">
       <div class="card">
-        <div class="card-header"><h3>👨‍🏫 إدارة المعلمين والمجموعات</h3></div>
-        <div class="form-grid">
-          <div class="form-group"><label>كود المجموعة</label><input type="text" id="grpCode" placeholder="G-01"></div>
-          <div class="form-group"><label>اسم المعلم</label><input type="text" id="grpTeacher"></div>
-          <div class="form-group"><label>المادة</label><input type="text" id="grpSubject"></div>
-          <div class="form-group"><label>الصف والشعبة</label><input type="text" id="grpClass"></div>
-          <div class="form-group"><label>أيام الدوام</label><input type="text" id="grpDays" placeholder="سبت - اثنين - أربعاء"></div>
-          <div class="form-group"><label>الساعة</label><input type="text" id="grpTime"></div>
-          <div class="form-group"><label>نظام الراتب</label><select id="grpSalaryType"><option value="شهري">راتب شهري ثابت</option><option value="بالحصة">أجر بالحصة</option></select></div>
-          <div class="form-group"><label>القيمة ($)</label><input type="number" id="grpSalaryAmount" value="0"></div>
+        <div class="card-header">
+          <h3>👨‍🏫 إدارة المعلمين والمجموعات (إضافة عدة معلمين للمجموعة الواحدة)</h3>
         </div>
-        <button class="btn btn-primary" onclick="saveGroup()">💾 حفظ المجموعة</button>
+        <div class="form-grid">
+          <div class="form-group"><label>كود / رقم المجموعة *</label><input type="text" id="grpCode" placeholder="مثلاً: 100 أو G-01"></div>
+          <div class="form-group"><label>الصف والشعبة *</label><input type="text" id="grpClass" placeholder="مثلاً: بكالوريا علمي"></div>
+          <div class="form-group">
+            <label>عدد المعلمين في هذه المجموعة</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" id="grpTeacherCount" value="1" min="1" max="20" style="width:90px; font-weight:bold;">
+              <button type="button" class="btn btn-gold btn-sm" onclick="generateTeacherInputs()">توليد خانات المعلمين</button>
+              <button type="button" class="btn btn-navy btn-sm" onclick="addSingleTeacherRow()">➕ إضافة معلم</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="groupTeachersContainer" style="margin-top:15px;"></div>
+
+        <button class="btn btn-primary" style="margin-top:10px;" onclick="saveGroup()">💾 حفظ المجموعة وكافة معلميها</button>
       </div>
+
       <div class="card">
-        <table>
-          <thead><tr><th>الكود</th><th>المعلم</th><th>المادة</th><th>الصف</th><th>الأيام</th><th>الساعة</th><th>الراتب</th></tr></thead>
-          <tbody id="groupsTableBody"></tbody>
-        </table>
+        <div class="card-header">
+          <h3>سجل المجموعات والمعلمين المرتبطين</h3>
+          <input type="text" id="grpSearch" placeholder="بحث بكود المجموعة أو اسم المعلم..." onkeyup="renderGroupsTable()">
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>كود المجموعة</th><th>الصف</th><th>اسم المعلم</th><th>المادة</th><th>الأيام</th><th>الساعة</th><th>الراتب</th><th>حذف</th></tr></thead>
+            <tbody id="groupsTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -592,10 +631,14 @@
   let html5QrCode = null;
   let activeQuizData = null;
   let charts = {};
+  let editingStudentCode = null;
 
   const todayISO = new Date().toISOString().split('T')[0];
   document.getElementById('attDate').value = todayISO;
   document.getElementById('examDate').value = todayISO;
+
+  // توليد خانة معلم واحدة افتراضياً عند فتح قسم المجموعات
+  generateTeacherInputs();
 
   function switchPortalTab(tabId, btn) {
     ['adminTab', 'parentTab', 'studentQuizTab'].forEach(id => document.getElementById(id).style.display = 'none');
@@ -662,6 +705,7 @@
       document.querySelectorAll('[data-role="supervisor"]').forEach(el => el.style.display = 'none');
     }
     refreshUI();
+    setNextStudentCode();
   }
 
   function showSection(id, btn) {
@@ -671,6 +715,7 @@
     if (btn) btn.classList.add('active');
     document.getElementById('sidebar').classList.remove('open');
     if (id === 'attendance') document.getElementById('barcodeInput').focus();
+    if (id === 'students' && !editingStudentCode) setNextStudentCode();
   }
 
   function enqueueAction(action, payload, extra = {}) {
@@ -726,6 +771,7 @@
         DB.audit = data.audit || [];
         saveLocal();
         refreshUI();
+        if (!editingStudentCode) setNextStudentCode();
       }
     } catch (e) {}
   }
@@ -763,6 +809,9 @@
     document.getElementById('stuClassPrintFilter').innerHTML = opts;
     document.getElementById('certClassSelect').innerHTML = opts;
 
+    // تعبئة القائمة المنسدلة للمجموعات في نموذج الطالب
+    populateGroupsDropdown();
+
     const busLines = [...new Set(DB.students.map(s => s['خط_الباص']).filter(Boolean))];
     document.getElementById('busLineSelect').innerHTML = '<option value="">-- جميع خطوط الباصات --</option>' + busLines.map(b => `<option value="${b}">${b}</option>`).join('');
 
@@ -774,6 +823,60 @@
     renderTodayAttendance();
     renderAuditTable();
     updateQueueBadge();
+  }
+
+  // تعبئة قائمة المجموعات الفريدة مع أسماء معلميها
+  function populateGroupsDropdown() {
+    const sel = document.getElementById('stuGroupSelect');
+    if (!sel) return;
+    const currentVal = sel.value;
+    const groupMap = {};
+    DB.groups.forEach(g => {
+      const code = String(g['كود_المجموعة'] || '').trim();
+      if (!code) return;
+      if (!groupMap[code]) {
+        groupMap[code] = { className: g['الصف_والشعبة'] || '', teachers: [] };
+      }
+      if (g['اسم_المعلم']) {
+        groupMap[code].teachers.push(`${g['اسم_المعلم']} (${g['المادة'] || ''})`);
+      }
+    });
+
+    const options = Object.keys(groupMap).map(code => {
+      const info = groupMap[code];
+      const teachersSummary = info.teachers.slice(0, 3).join('، ') + (info.teachers.length > 3 ? '...' : '');
+      return `<option value="${code}">مجموعة ${code} - ${info.className} [${teachersSummary}]</option>`;
+    }).join('');
+
+    sel.innerHTML = `<option value="">-- اختر المجموعة (اختياري) --</option>${options}`;
+    if (currentVal) sel.value = currentVal;
+  }
+
+  // حساب وتوليد كود الطالب التالي تلقائياً
+  function setNextStudentCode() {
+    editingStudentCode = null;
+    let maxCode = 1000;
+    DB.students.forEach(s => {
+      const num = parseInt(String(s['كود_الطالب']).replace(/\D/g, ''), 10);
+      if (!isNaN(num) && num > maxCode) maxCode = num;
+    });
+    const codeInput = document.getElementById('stuCode');
+    if (codeInput) codeInput.value = maxCode + 1;
+  }
+
+  function resetStudentForm() {
+    editingStudentCode = null;
+    document.getElementById('stuName').value = '';
+    document.getElementById('stuClass').value = '';
+    document.getElementById('stuGroupSelect').value = '';
+    document.getElementById('stuPhone').value = '';
+    document.getElementById('stuTotalFee').value = '0';
+    document.getElementById('stuDiscount').value = '0';
+    document.getElementById('stuBusFee').value = '0';
+    document.getElementById('stuPaidFee').value = '0';
+    document.getElementById('stuDueDate').value = '';
+    document.getElementById('stuBusLine').value = '';
+    setNextStudentCode();
   }
 
   function renderCharts(classes, income, expense, due) {
@@ -816,11 +919,12 @@
     `).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد تنبيهات حالياً</td></tr>';
   }
 
-  // إضافة أو تعديل طالب
+  // إضافة أو تعديل طالب مع منع تكرار الكود
   function saveStudent() {
     const code = document.getElementById('stuCode').value.trim();
     const name = document.getElementById('stuName').value.trim();
     const className = document.getElementById('stuClass').value.trim();
+    const groupCode = document.getElementById('stuGroupSelect').value.trim();
     const phone = document.getElementById('stuPhone').value.trim();
     const totalFee = Number(document.getElementById('stuTotalFee').value || 0);
     const discount = Number(document.getElementById('stuDiscount').value || 0);
@@ -831,25 +935,31 @@
 
     if (!code || !name || !className) return alert("يرجى إدخال الكود والاسم والصف!");
 
+    const existingIdx = DB.students.findIndex(s => String(s['كود_الطالب']) === code);
+    if (existingIdx >= 0 && editingStudentCode !== code) {
+      if (!confirm(`⚠️ كود الطالب (${code}) مسجل مسبقاً باسم "${DB.students[existingIdx]['اسم_الطالب']}".\nهل تريد تحديث بياناته؟ (اضغط إلغاء لتوليد كود جديد تلقائياً)`)) {
+        setNextStudentCode();
+        return;
+      }
+    }
+
     const net = (totalFee - discount) + busFee;
     const due = net - paidFee;
 
     const stuObj = {
-      'كود_الطالب': code, 'اسم_الطالب': name, 'الصف_والشعبة': className, 'رقم_ولي_الأمر': phone,
-      'إجمالي_القسط': totalFee, 'الخصم': discount, 'رسوم_النقل': busFee, 'الصافي_المطلوب': net,
-      'المدفوع': paidFee, 'المتبقي': due, 'تاريخ_الاستحقاق': dueDate, 'خط_الباص': busLine,
-      'حالة_الطالب': 'منتظم', 'آخر_ملاحظة': ''
+      'كود_الطالب': code, 'اسم_الطالب': name, 'الصف_والشعبة': className, 'كود_المجموعة': groupCode,
+      'رقم_ولي_الأمر': phone, 'إجمالي_القسط': totalFee, 'الخصم': discount, 'رسوم_النقل': busFee,
+      'الصافي_المطلوب': net, 'المدفوع': paidFee, 'المتبقي': due, 'تاريخ_الاستحقاق': dueDate,
+      'خط_الباص': busLine, 'حالة_الطالب': 'منتظم', 'آخر_ملاحظة': existingIdx >= 0 ? (DB.students[existingIdx]['آخر_ملاحظة'] || '') : ''
     };
 
-    const idx = DB.students.findIndex(s => String(s['كود_الطالب']) === code);
-    if (idx >= 0) DB.students[idx] = stuObj; else DB.students.push(stuObj);
+    if (existingIdx >= 0) DB.students[existingIdx] = stuObj; else DB.students.push(stuObj);
 
     saveLocal();
-    enqueueAction('addStudent', { code, name, className, phone, totalFee, discount, busFee, paidFee, dueDate, busLine });
+    enqueueAction('addStudent', { code, name, className, groupCode, phone, totalFee, discount, busFee, paidFee, dueDate, busLine });
     refreshUI();
     alert("✅ تم حفظ بيانات الطالب بنجاح!");
-    document.getElementById('stuCode').value = '';
-    document.getElementById('stuName').value = '';
+    resetStudentForm();
   }
 
   function importStudentsExcel(e) {
@@ -864,21 +974,23 @@
         const code = String(r['الكود'] || r['كود_الطالب'] || r['code'] || '').trim();
         const name = String(r['الاسم'] || r['اسم_الطالب'] || r['name'] || '').trim();
         const className = String(r['الصف'] || r['الصف_والشعبة'] || r['class'] || 'عام').trim();
+        const groupCode = String(r['المجموعة'] || r['كود_المجموعة'] || r['group'] || '').trim();
         const phone = String(r['الهاتف'] || r['رقم_ولي_الأمر'] || r['phone'] || '').trim();
         const totalFee = Number(r['القسط'] || r['إجمالي_القسط'] || 0);
         const paidFee = Number(r['المدفوع'] || 0);
         if (code && name) {
           DB.students.push({
-            'كود_الطالب': code, 'اسم_الطالب': name, 'الصف_والشعبة': className, 'رقم_ولي_الأمر': phone,
-            'إجمالي_القسط': totalFee, 'الخصم': 0, 'رسوم_النقل': 0, 'الصافي_المطلوب': totalFee,
-            'المدفوع': paidFee, 'المتبقي': totalFee - paidFee, 'حالة_الطالب': 'منتظم'
+            'كود_الطالب': code, 'اسم_الطالب': name, 'الصف_والشعبة': className, 'كود_المجموعة': groupCode,
+            'رقم_ولي_الأمر': phone, 'إجمالي_القسط': totalFee, 'الخصم': 0, 'رسوم_النقل': 0,
+            'الصافي_المطلوب': totalFee, 'المدفوع': paidFee, 'المتبقي': totalFee - paidFee, 'حالة_الطالب': 'منتظم'
           });
-          enqueueAction('addStudent', { code, name, className, phone, totalFee, paidFee });
+          enqueueAction('addStudent', { code, name, className, groupCode, phone, totalFee, paidFee });
           count++;
         }
       }
       saveLocal();
       refreshUI();
+      setNextStudentCode();
       alert(`✅ تم استيراد (${count}) طالب بنجاح!`);
     };
     reader.readAsBinaryString(file);
@@ -886,19 +998,29 @@
 
   function renderStudentsTable() {
     const q = document.getElementById('stuSearch').value.toLowerCase();
-    const filtered = DB.students.filter(s => String(s['اسم_الطالب']).toLowerCase().includes(q) || String(s['كود_الطالب']).includes(q));
+    const classFilter = document.getElementById('stuClassPrintFilter').value;
+    const filtered = DB.students.filter(s => {
+      const matchSearch = String(s['اسم_الطالب']).toLowerCase().includes(q) ||
+                          String(s['كود_الطالب']).includes(q) ||
+                          String(s['كود_المجموعة'] || '').toLowerCase().includes(q);
+      const matchClass = !classFilter || s['الصف_والشعبة'] === classFilter;
+      return matchSearch && matchClass;
+    });
+
     document.getElementById('studentsTableBody').innerHTML = filtered.map(s => `
       <tr>
         <td><strong>${s['كود_الطالب']}</strong></td>
         <td><a href="javascript:void(0)" style="color:var(--navy); font-weight:700;" onclick="openStudent360('${s['كود_الطالب']}')">${s['اسم_الطالب']}</a></td>
         <td>${s['الصف_والشعبة']}</td>
+        <td>${s['كود_المجموعة'] ? `<span class="badge badge-info">مجموعة ${s['كود_المجموعة']}</span>` : '-'}</td>
         <td>${s['خط_الباص'] || '-'}</td>
         <td>${s['الصافي_المطلوب'] || s['إجمالي_القسط']} $</td>
         <td style="color:${Number(s['المتبقي']) > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:700;">${s['المتبقي']} $</td>
         <td><span class="badge ${s['حالة_الطالب'] === 'منقطع' ? 'badge-danger' : 'badge-success'}">${s['حالة_الطالب'] || 'منتظم'}</span></td>
-        <td style="display:flex; gap:4px;">
+        <td style="display:flex; gap:4px; flex-wrap:wrap;">
           <button class="btn btn-primary btn-sm" onclick="openStudent360('${s['كود_الطالب']}')">ملف 360°</button>
-          <button class="btn btn-navy btn-sm" onclick="printBatchCardsA4('${s['كود_الطالب']}')">🪪</button>
+          <button class="btn btn-navy btn-sm" onclick="printBatchCardsA4('${s['كود_الطالب']}')" title="طباعة بطاقة الطالب وولي الأمر">🪪</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s['كود_الطالب']}')" title="حذف الطالب">🗑️</button>
         </td>
       </tr>
     `).join('');
@@ -912,11 +1034,13 @@
     const atts = DB.attendance.filter(a => String(a['كود_الطالب']) === String(code));
     const exams = DB.exams.filter(e => String(e['كود_الطالب']) === String(code));
     const pays = DB.finance.filter(f => String(f['كود_الطالب']) === String(code));
+    const grpTeachers = s['كود_المجموعة'] ? DB.groups.filter(g => String(g['كود_المجموعة']) === String(s['كود_المجموعة'])) : [];
 
     document.getElementById('mStuTitle').textContent = `ملف الطالب الشامل: ${s['اسم_الطالب']} (${s['كود_الطالب']})`;
     document.getElementById('mStuContent').innerHTML = `
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; background:#F8FAFC; padding:12px; border-radius:10px; margin-bottom:15px;">
         <div><strong>الصف:</strong> ${s['الصف_والشعبة']}</div>
+        <div><strong>المجموعة:</strong> ${s['كود_المجموعة'] ? 'مجموعة ' + s['كود_المجموعة'] : 'غير محدد'}</div>
         <div><strong>ولي الأمر:</strong> ${s['رقم_ولي_الأمر'] || '-'}</div>
         <div><strong>خط الباص:</strong> ${s['خط_الباص'] || 'بدون'}</div>
         <div><strong>الصافي المطلوب:</strong> ${s['الصافي_المطلوب'] || s['إجمالي_القسط']} $</div>
@@ -926,8 +1050,17 @@
 
       <div style="display:flex; gap:8px; margin-bottom:15px; flex-wrap:wrap;">
         <button class="btn btn-gold btn-sm" onclick="editStudentFromModal('${s['كود_الطالب']}')">✏️ تعديل البيانات</button>
-        ${currentUser.role === 'مدير عام' ? `<button class="btn btn-danger btn-sm" onclick="deleteStudent('${s['كود_الطالب']}')">🗑️ حذف الطالب نهائياً</button>` : ''}
+        <button class="btn btn-navy btn-sm" onclick="printBatchCardsA4('${s['كود_الطالب']}')">🪪 طباعة بطاقتي الطالب وولي الأمر</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s['كود_الطالب']}')">🗑️ حذف الطالب نهائياً</button>
       </div>
+
+      ${grpTeachers.length ? `
+        <h4>👨‍🏫 معلمو المجموعة (${s['كود_المجموعة']})</h4>
+        <table style="margin-bottom:15px;">
+          <thead><tr><th>المعلم</th><th>المادة</th><th>الأيام</th><th>الساعة</th></tr></thead>
+          <tbody>${grpTeachers.map(t => `<tr><td>${t['اسم_المعلم']}</td><td>${t['المادة']}</td><td>${t['أيام_الدوام'] || '-'}</td><td>${t['الساعة'] || '-'}</td></tr>`).join('')}</tbody>
+        </table>
+      ` : ''}
 
       <h4>💰 سجل الدفعات المالية (${pays.length})</h4>
       <table style="margin-bottom:15px;">
@@ -956,9 +1089,11 @@
     const s = DB.students.find(st => String(st['كود_الطالب']) === String(code));
     if (!s) return;
     closeStudentModal();
+    editingStudentCode = String(s['كود_الطالب']);
     document.getElementById('stuCode').value = s['كود_الطالب'];
     document.getElementById('stuName').value = s['اسم_الطالب'];
     document.getElementById('stuClass').value = s['الصف_والشعبة'];
+    document.getElementById('stuGroupSelect').value = s['كود_المجموعة'] || '';
     document.getElementById('stuPhone').value = s['رقم_ولي_الأمر'];
     document.getElementById('stuTotalFee').value = s['إجمالي_القسط'];
     document.getElementById('stuDiscount').value = s['الخصم'] || 0;
@@ -970,12 +1105,15 @@
   }
 
   function deleteStudent(code) {
-    if (!confirm("هل أنت متأكد من حذف ملف هذا الطالب نهائياً؟")) return;
-    DB.students = DB.students.filter(s => String(s['كود_الطالب']) !== String(code));
+    const s = DB.students.find(st => String(st['كود_الطالب']) === String(code));
+    const name = s ? s['اسم_الطالب'] : code;
+    if (!confirm(`هل أنت متأكد من حذف ملف الطالب "${name}" (${code}) نهائياً؟`)) return;
+    DB.students = DB.students.filter(st => String(st['كود_الطالب']) !== String(code));
     saveLocal();
     enqueueAction('deleteStudent', {}, { code });
     closeStudentModal();
     refreshUI();
+    if (!editingStudentCode) setNextStudentCode();
   }
 
   // إدارة الباصات وكشف السائقين
@@ -1045,6 +1183,7 @@
   function exportFullBackupExcel() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.students), "الطلاب");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.groups), "المعلمون_والمجموعات");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.attendance), "الحضور_والغياب");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.exams), "الامتحانات");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.finance), "المالية");
@@ -1052,7 +1191,7 @@
     XLSX.writeFile(wb, `نسخة_احتياطية_مؤسسة_مرمرة_${todayISO}.xlsx`);
   }
 
-  // باقي الدوال الأساسية (الباركود، الطباعة الجماعية، المالية، بوابة ولي الأمر)
+  // الطباعة المزدوجة التلقائية: بطاقة الطالب + بطاقة ولي الأمر تحتها مباشرة
   function printBatchCardsA4(singleCode = null) {
     const filterClass = document.getElementById('stuClassPrintFilter').value;
     let list = DB.students;
@@ -1062,29 +1201,87 @@
 
     const win = window.open('', '_blank');
     const cardsHtml = list.map(s => `
-      <div class="id-card">
-        <div class="id-header">مؤسسة مرمرة التعليمية</div>
-        <div class="id-sub">بطاقة تعريف طالب رسمية</div>
-        <div class="id-name">${s['اسم_الطالب']}</div>
-        <div class="id-meta">الصف: ${s['الصف_والشعبة']} | الباص: ${s['خط_الباص'] || 'بدون'}</div>
-        <svg class="bc" data-code="${s['كود_الطالب']}"></svg>
+      <div class="pair-wrapper">
+        <!-- بطاقة الطالب -->
+        <div class="id-card student-card">
+          <div class="card-top-bar">
+            <span class="inst-name">مؤسسة مرمرة التعليمية</span>
+            <span class="card-tag">بطاقة طالب</span>
+          </div>
+          <div class="id-name">${s['اسم_الطالب']}</div>
+          <div class="id-meta">الصف: <strong>${s['الصف_والشعبة']}</strong> ${s['كود_المجموعة'] ? '| مجموعة: <strong>' + s['كود_المجموعة'] + '</strong>' : ''}</div>
+          <div class="id-meta">خط الباص: ${s['خط_الباص'] || 'بدون'} | الكود: <strong>${s['كود_الطالب']}</strong></div>
+          <svg class="bc" data-code="${s['كود_الطالب']}"></svg>
+        </div>
+
+        <!-- بطاقة ولي الأمر تحتها تلقائياً -->
+        <div class="id-card parent-card">
+          <div class="card-top-bar parent-bar">
+            <span class="inst-name">مؤسسة مرمرة التعليمية</span>
+            <span class="card-tag parent-tag">بطاقة ولي أمر</span>
+          </div>
+          <div class="id-name">ولي أمر الطالب: ${s['اسم_الطالب']}</div>
+          <div class="id-meta">الصف: <strong>${s['الصف_والشعبة']}</strong> | هاتف: <strong dir="ltr">${s['رقم_ولي_الأمر'] || '-'}</strong></div>
+          <div class="id-meta" style="font-size:10.5px; color:#0F2942;">تُبرز هذه البطاقة عند استلام الطالب أو مراجعة الإدارة</div>
+          <svg class="bc" data-code="${s['كود_الطالب']}"></svg>
+        </div>
       </div>
     `).join('');
 
     win.document.write(`
-      <html dir="rtl"><head><title>طباعة بطاقات A4</title>
+      <html dir="rtl"><head><title>طباعة بطاقة الطالب وولي الأمر</title>
       <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
       <style>
-        @page { size: A4; margin: 10mm; }
-        body { font-family: Tahoma, sans-serif; margin: 0; }
-        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10mm; }
-        .id-card { border: 2px solid #0F2942; border-top: 6px solid #00A896; border-radius: 10px; padding: 10px; text-align: center; height: 56mm; page-break-inside: avoid; }
-        .id-header { font-weight: bold; color: #0F2942; font-size: 15px; }
-        .id-sub { color: #00A896; font-size: 11px; font-weight: bold; margin-bottom: 6px; }
-        .id-name { font-size: 16px; font-weight: bold; color: #0F2942; margin: 4px 0; }
-        .id-meta { font-size: 12px; color: #475569; margin-bottom: 4px; }
+        @page { size: A4; margin: 8mm; }
+        body { font-family: Tahoma, sans-serif; margin: 0; background: #fff; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8mm; }
+        .pair-wrapper {
+          display: flex;
+          flex-direction: column;
+          gap: 3mm;
+          border: 1px dashed #94A3B8;
+          padding: 3mm;
+          border-radius: 10px;
+          page-break-inside: avoid;
+        }
+        .id-card {
+          border: 2px solid #0F2942;
+          border-radius: 9px;
+          padding: 7px 10px;
+          text-align: center;
+          height: 54mm;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          background: #FFFFFF;
+        }
+        .student-card { border-top: 6px solid #00A896; }
+        .parent-card { border-top: 6px solid #D4AF37; background: #FAFCFF; }
+        .card-top-bar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-bottom: 1px solid #E2E8F0;
+          padding-bottom: 3px;
+        }
+        .inst-name { font-weight: bold; color: #0F2942; font-size: 13px; }
+        .card-tag {
+          background: #00A896;
+          color: #fff;
+          font-size: 10px;
+          font-weight: bold;
+          padding: 2px 7px;
+          border-radius: 6px;
+        }
+        .parent-tag { background: #0F2942; color: #D4AF37; }
+        .id-name { font-size: 14px; font-weight: bold; color: #0F2942; margin: 2px 0; }
+        .id-meta { font-size: 11px; color: #334155; }
+        svg.bc { max-width: 100%; height: 34px; margin: 0 auto; }
       </style></head><body><div class="grid">${cardsHtml}</div>
-      <script>document.querySelectorAll('.bc').forEach(el => JsBarcode(el, el.getAttribute('data-code'), { width: 1.8, height: 35, fontSize: 12 })); setTimeout(() => window.print(), 400);<\/script></body></html>
+      <script>
+        document.querySelectorAll('.bc').forEach(el => JsBarcode(el, el.getAttribute('data-code'), { width: 1.7, height: 28, fontSize: 11, margin: 0 }));
+        setTimeout(() => window.print(), 400);
+      <\/script></body></html>
     `);
   }
 
@@ -1121,7 +1318,7 @@
     const card = document.getElementById('studentLiveCard');
     card.style.display = 'block';
     document.getElementById('liveName').textContent = `${student['اسم_الطالب']} (${student['كود_الطالب']})`;
-    document.getElementById('liveClass').textContent = student['الصف_والشعبة'];
+    document.getElementById('liveClass').textContent = student['الصف_والشعبة'] + (student['كود_المجموعة'] ? ` | مجموعة ${student['كود_المجموعة']}` : '');
     document.getElementById('liveBusLine').textContent = student['خط_الباص'] || 'بدون باص';
 
     const due = Number(student['المتبقي'] || 0);
@@ -1214,38 +1411,112 @@
     html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, (txt) => processBarcodeScan(txt));
   }
 
+  // ==========================================
+  // نظام المعلمين والمجموعات المتعدد (Many-to-Many)
+  // ==========================================
+  function createTeacherRowHTML(index) {
+    return `
+      <div class="teacher-row-box" id="tRow_${index}">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="color:var(--navy);">👨‍🏫 بيانات المعلم رقم (${index})</strong>
+          ${index > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('tRow_${index}').remove()">✖ إزالة</button>` : ''}
+        </div>
+        <div class="form-grid" style="margin-bottom:0;">
+          <div class="form-group"><label>اسم المعلم *</label><input type="text" class="t-name" placeholder="أ. محمد..."></div>
+          <div class="form-group"><label>المادة *</label><input type="text" class="t-subject" placeholder="علوم / رياضيات..."></div>
+          <div class="form-group"><label>أيام الدوام</label><input type="text" class="t-days" placeholder="سبت - اثنين - أربعاء"></div>
+          <div class="form-group"><label>الساعة / الوقت</label><input type="text" class="t-time" placeholder="10:00 صباحاً"></div>
+          <div class="form-group"><label>نظام الراتب</label><select class="t-sal-type"><option value="شهري">راتب شهري ثابت</option><option value="بالحصة">أجر بالحصة</option></select></div>
+          <div class="form-group"><label>القيمة ($)</label><input type="number" class="t-sal-amount" value="0"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function generateTeacherInputs() {
+    const count = Math.max(1, Math.min(20, Number(document.getElementById('grpTeacherCount').value || 1)));
+    const container = document.getElementById('groupTeachersContainer');
+    let html = '';
+    for (let i = 1; i <= count; i++) {
+      html += createTeacherRowHTML(i);
+    }
+    container.innerHTML = html;
+  }
+
+  function addSingleTeacherRow() {
+    const container = document.getElementById('groupTeachersContainer');
+    const nextIdx = container.children.length + 1;
+    container.insertAdjacentHTML('beforeend', createTeacherRowHTML(nextIdx));
+    document.getElementById('grpTeacherCount').value = nextIdx;
+  }
+
   function saveGroup() {
-    const g = {
-      code: document.getElementById('grpCode').value.trim(),
-      teacher: document.getElementById('grpTeacher').value.trim(),
-      subject: document.getElementById('grpSubject').value.trim(),
-      className: document.getElementById('grpClass').value.trim(),
-      days: document.getElementById('grpDays').value.trim(),
-      time: document.getElementById('grpTime').value.trim(),
-      salaryType: document.getElementById('grpSalaryType').value,
-      salaryAmount: Number(document.getElementById('grpSalaryAmount').value || 0)
-    };
-    if (!g.teacher) return alert("أدخل اسم المعلم");
-    DB.groups.push({
-      'كود_المجموعة': g.code, 'اسم_المعلم': g.teacher, 'المادة': g.subject,
-      'الصف_والشعبة': g.className, 'أيام_الدوام': g.days, 'الساعة': g.time,
-      'نظام_الراتب': g.salaryType, 'قيمة_الراتب_أو_الحصة': g.salaryAmount
+    const code = document.getElementById('grpCode').value.trim();
+    const className = document.getElementById('grpClass').value.trim();
+    if (!code) return alert("يرجى إدخال كود أو رقم المجموعة!");
+
+    const rows = document.querySelectorAll('#groupTeachersContainer .teacher-row-box');
+    const batch = [];
+
+    rows.forEach(row => {
+      const teacher = row.querySelector('.t-name').value.trim();
+      const subject = row.querySelector('.t-subject').value.trim();
+      const days = row.querySelector('.t-days').value.trim();
+      const time = row.querySelector('.t-time').value.trim();
+      const salaryType = row.querySelector('.t-sal-type').value;
+      const salaryAmount = Number(row.querySelector('.t-sal-amount').value || 0);
+
+      if (teacher) {
+        const item = { code, teacher, subject, className, days, time, salaryType, salaryAmount };
+        batch.push(item);
+        DB.groups.push({
+          'كود_المجموعة': code, 'اسم_المعلم': teacher, 'المادة': subject,
+          'الصف_والشعبة': className, 'أيام_الدوام': days, 'الساعة': time,
+          'نظام_الراتب': salaryType, 'قيمة_الراتب_أو_الحصة': salaryAmount
+        });
+      }
     });
+
+    if (!batch.length) return alert("يرجى إدخال اسم معلم واحد على الأقل!");
+
     saveLocal();
-    enqueueAction('addGroup', g);
+    enqueueAction('addGroup', batch);
+    populateGroupsDropdown();
     renderGroupsTable();
-    alert("✅ تم حفظ المجموعة!");
+    alert(`✅ تم حفظ المجموعة (${code}) مع (${batch.length}) معلمين بنجاح!`);
+  }
+
+  function deleteGroupEntry(idx) {
+    const g = DB.groups[idx];
+    if (!g) return;
+    if (!confirm(`هل تريد حذف المعلم "${g['اسم_المعلم']}" (${g['المادة']}) من المجموعة (${g['كود_المجموعة']})؟`)) return;
+    DB.groups.splice(idx, 1);
+    saveLocal();
+    enqueueAction('deleteGroupRow', { code: g['كود_المجموعة'], teacher: g['اسم_المعلم'], subject: g['المادة'] });
+    populateGroupsDropdown();
+    renderGroupsTable();
   }
 
   function renderGroupsTable() {
-    document.getElementById('groupsTableBody').innerHTML = DB.groups.map(g => `
-      <tr>
-        <td>${g['كود_المجموعة'] || '-'}</td><td><strong>${g['اسم_المعلم']}</strong></td>
-        <td>${g['المادة']}</td><td>${g['الصف_والشعبة']}</td>
-        <td>${g['أيام_الدوام']}</td><td>${g['الساعة']}</td>
-        <td>${g['قيمة_الراتب_أو_الحصة'] || 0} $ (${g['نظام_الراتب'] || 'شهري'})</td>
-      </tr>
-    `).join('');
+    const q = (document.getElementById('grpSearch')?.value || '').toLowerCase();
+    document.getElementById('groupsTableBody').innerHTML = DB.groups.map((g, idx) => {
+      const match = String(g['كود_المجموعة'] || '').toLowerCase().includes(q) ||
+                    String(g['اسم_المعلم'] || '').toLowerCase().includes(q) ||
+                    String(g['المادة'] || '').toLowerCase().includes(q);
+      if (!match) return '';
+      return `
+        <tr>
+          <td><span class="badge badge-info">${g['كود_المجموعة'] || '-'}</span></td>
+          <td>${g['الصف_والشعبة'] || '-'}</td>
+          <td><strong>${g['اسم_المعلم']}</strong></td>
+          <td>${g['المادة'] || '-'}</td>
+          <td>${g['أيام_الدوام'] || '-'}</td>
+          <td>${g['الساعة'] || '-'}</td>
+          <td>${g['قيمة_الراتب_أو_الحصة'] || 0} $ (${g['نظام_الراتب'] || 'شهري'})</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteGroupEntry(${idx})">🗑️</button></td>
+        </tr>
+      `;
+    }).join('');
   }
 
   function addGradeRow() {
@@ -1529,4 +1800,4 @@
   function cleanPhone(p) { return String(p || '').replace(/[^0-9]/g, ''); }
 </script>
 </body>
-</html> 
+</html>
