@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#0F2942" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>نظام مؤسسة مرمرة التعليمية المتكامل | Final Gold ERP v3.1</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>نظام مؤسسة مرمرة التعليمية المتكامل | Final Gold ERP v4.0 Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -120,6 +121,13 @@
     }
     .card-header h3 { margin: 0; color: var(--navy); font-size: 17px; }
 
+    .filter-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      background: #F8FAFC; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 15px;
+    }
+    .filter-bar input, .filter-bar select { padding: 7px 10px; font-size: 13px; }
+
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 15px; }
     .form-group { display: flex; flex-direction: column; text-align: right; margin-bottom: 10px; }
     .form-group label { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
@@ -140,6 +148,7 @@
     .btn-gold { background: var(--gold); color: var(--navy); }
     .btn-danger { background: var(--danger); color: var(--white); }
     .btn-whatsapp { background: #25D366; color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--navy); border: 1px solid var(--navy); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -183,7 +192,7 @@
       z-index: 999; align-items: center; justify-content: center; padding: 15px;
     }
     .modal-box {
-      background: var(--white); border-radius: 16px; width: 100%; max-width: 800px;
+      background: var(--white); border-radius: 16px; width: 100%; max-width: 820px;
       max-height: 90vh; overflow-y: auto; padding: 25px; border-top: 6px solid var(--turquoise);
     }
 
@@ -296,7 +305,17 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><h3>⚡ تنبيهات المتابعة العاجلة (المنقطعون + الأقساط المستحقة)</h3></div>
+        <div class="card-header">
+          <h3>⚡ تنبيهات المتابعة العاجلة (المنقطعون + الأقساط المستحقة)</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="alertTypeFilter" onchange="renderAlertsTable()">
+              <option value="">كل التنبيهات</option>
+              <option value="dropout">المنقطعون فقط</option>
+              <option value="due">الذمم المالية فقط</option>
+            </select>
+            <input type="text" id="alertSearch" placeholder="بحث بالاسم أو الكود..." onkeyup="renderAlertsTable()">
+          </div>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead><tr><th>الكود</th><th>الاسم</th><th>الصف</th><th>الحالة</th><th>المتبقي ($)</th><th>تاريخ الاستحقاق</th><th>واتساب</th></tr></thead>
@@ -312,9 +331,10 @@
         <div class="card-header">
           <h3>📷 تسجيل الحضور الفوري بالباركود</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <select id="attClassFilter"><option value="">-- جميع الصفوف --</option></select>
-            <input type="date" id="attDate">
+            <select id="attClassFilter" onchange="renderTodayAttendance()"><option value="">-- جميع الصفوف --</option></select>
+            <input type="date" id="attDate" onchange="renderTodayAttendance()">
             <button class="btn btn-navy btn-sm" onclick="toggleCameraScanner()">📸 كاميرا الموبايل</button>
+            <button class="btn btn-outline btn-sm" onclick="printDailyAbsenceSheet()">🖨️ طباعة ورقة الغياب</button>
             <button class="btn btn-danger btn-sm" onclick="closeSessionAndMarkAbsent()">🔒 إغلاق الحصة وتغييب الباقين</button>
           </div>
         </div>
@@ -343,7 +363,17 @@
             </div>
           </div>
         </div>
-        <h4>سجل حضور وغياب اليوم (<span id="todayAttCount">0</span>)</h4>
+
+        <div class="filter-bar">
+          <strong>سجل الحضور والغياب (<span id="todayAttCount">0</span>):</strong>
+          <select id="attStatusFilter" onchange="renderTodayAttendance()">
+            <option value="">كل الحالات (حاضر + غائب)</option>
+            <option value="حاضر">الحضور فقط</option>
+            <option value="غائب">الغياب فقط</option>
+          </select>
+          <input type="text" id="attSearch" placeholder="🔍 بحث سريع بالاسم أو الكود..." onkeyup="renderTodayAttendance()" style="flex:1; min-width:180px;">
+        </div>
+
         <div style="overflow-x:auto;">
           <table>
             <thead><tr><th>الوقت</th><th>الكود</th><th>اسم الطالب</th><th>الصف</th><th>الحالة</th><th>ملاحظة</th><th>واتساب</th></tr></thead>
@@ -359,11 +389,12 @@
         <div class="card-header">
           <h3>🎓 إضافة / تعديل بيانات طالب</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="downloadExcelTemplate('students')">📄 نموذج Excel</button>
             <label class="btn btn-gold btn-sm" style="cursor:pointer;">
-              📥 استيراد من Excel
+              📥 استيراد طلاب Excel
               <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importStudentsExcel(event)">
             </label>
-            <button class="btn btn-navy btn-sm" onclick="printBatchCardsA4()">🖨️ طباعة جماعية مزدوجة (طالب + ولي أمر)</button>
+            <button class="btn btn-navy btn-sm" onclick="printBatchCardsA4()">🖨️ طباعة جماعية مزدوجة (CR80)</button>
           </div>
         </div>
         <div class="form-grid">
@@ -398,11 +429,25 @@
 
       <div class="card">
         <div class="card-header">
-          <h3>قائمة الطلاب</h3>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <select id="stuClassPrintFilter" onchange="renderStudentsTable()"><option value="">كل الصفوف</option></select>
-            <input type="text" id="stuSearch" placeholder="بحث بالاسم أو الكود أو المجموعة..." onkeyup="renderStudentsTable()">
-          </div>
+          <h3>قائمة الطلاب (<span id="filteredStuCount">0</span>)</h3>
+          <button class="btn btn-outline btn-sm" onclick="exportStudentsExcel()">📤 تصدير القائمة الحالية Excel</button>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="stuSearch" placeholder="🔍 بحث سريع بالاسم، الكود، الهاتف..." onkeyup="renderStudentsTable()" style="flex:1; min-width:200px;">
+          <select id="stuClassPrintFilter" onchange="renderStudentsTable()"><option value="">كل الصفوف</option></select>
+          <select id="stuGroupFilter" onchange="renderStudentsTable()"><option value="">كل المجموعات</option></select>
+          <select id="stuBusFilter" onchange="renderStudentsTable()"><option value="">كل خطوط الباص</option></select>
+          <select id="stuFinanceFilter" onchange="renderStudentsTable()">
+            <option value="">الحالة المالية (الكل)</option>
+            <option value="due">عليه ذمم متبقية</option>
+            <option value="paid">مسدد بالكامل</option>
+          </select>
+          <select id="stuStatusFilter" onchange="renderStudentsTable()">
+            <option value="">حالة الدوام (الكل)</option>
+            <option value="منتظم">منتظم</option>
+            <option value="منقطع">منقطع</option>
+          </select>
+          <button class="btn btn-danger btn-sm" onclick="clearStudentFilters()">✖ مسح الفلاتر</button>
         </div>
         <div style="overflow-x:auto;">
           <table>
@@ -418,8 +463,9 @@
       <div class="card">
         <div class="card-header">
           <h3>🚌 إدارة خطوط الباصات وكشف الركاب اليومي للسائقين</h3>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <select id="busLineSelect" onchange="renderBusManifest()"><option value="">-- اختر خط الباص --</option></select>
+            <input type="text" id="busSearch" placeholder="🔍 بحث باسم الطالب أو الصف..." onkeyup="renderBusManifest()">
             <button class="btn btn-navy btn-sm" onclick="printBusManifest()">🖨️ طباعة كشف الباص للسائق</button>
           </div>
         </div>
@@ -437,6 +483,13 @@
       <div class="card">
         <div class="card-header">
           <h3>👨‍🏫 إدارة المعلمين والمجموعات (إضافة عدة معلمين للمجموعة الواحدة)</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="downloadExcelTemplate('groups')">📄 نموذج Excel</button>
+            <label class="btn btn-gold btn-sm" style="cursor:pointer;">
+              📥 استيراد معلمين ومجموعات Excel
+              <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importGroupsExcel(event)">
+            </label>
+          </div>
         </div>
         <div class="form-grid">
           <div class="form-group"><label>كود / رقم المجموعة *</label><input type="text" id="grpCode" placeholder="مثلاً: 100 أو G-01"></div>
@@ -459,7 +512,10 @@
       <div class="card">
         <div class="card-header">
           <h3>سجل المجموعات والمعلمين المرتبطين</h3>
-          <input type="text" id="grpSearch" placeholder="بحث بكود المجموعة أو اسم المعلم..." onkeyup="renderGroupsTable()">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="grpCodeFilter" onchange="renderGroupsTable()"><option value="">كل المجموعات</option></select>
+            <input type="text" id="grpSearch" placeholder="🔍 بحث باسم المعلم أو المادة..." onkeyup="renderGroupsTable()">
+          </div>
         </div>
         <div style="overflow-x:auto;">
           <table>
@@ -473,7 +529,16 @@
     <!-- القسم 6: الامتحانات والشهادات -->
     <div id="exams" class="section">
       <div class="card">
-        <div class="card-header"><h3>📝 رصد درجات امتحان سريع</h3></div>
+        <div class="card-header">
+          <h3>📝 رصد درجات امتحان سريع</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="downloadExcelTemplate('grades')">📄 نموذج درجات Excel</button>
+            <label class="btn btn-gold btn-sm" style="cursor:pointer;">
+              📥 استيراد درجات من Excel
+              <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importGradesExcel(event)">
+            </label>
+          </div>
+        </div>
         <div class="form-grid">
           <div class="form-group"><label>اسم الامتحان</label><input type="text" id="examName" placeholder="مذاكرة الشهر الأول"></div>
           <div class="form-group"><label>المادة</label><input type="text" id="examSubject" placeholder="الرياضيات"></div>
@@ -529,18 +594,36 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><h3>💰 تسجيل دفعة قسط طالب</h3></div>
+        <div class="card-header">
+          <h3>💰 تسجيل دفعة قسط طالب</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="downloadExcelTemplate('payments')">📄 نموذج دفعات Excel</button>
+            <label class="btn btn-gold btn-sm" style="cursor:pointer;">
+              📥 استيراد دفعات أقساط Excel
+              <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importPaymentsExcel(event)">
+            </label>
+          </div>
+        </div>
         <div class="form-grid">
           <div class="form-group"><label>كود الطالب</label><input type="text" id="payStuCode" onkeyup="fillStudentForPayment()"></div>
           <div class="form-group"><label>اسم الطالب والمتبقي</label><input type="text" id="payStuName" readonly style="background:#E2E8F0;"></div>
           <div class="form-group"><label>المبلغ المدفوع ($)</label><input type="number" id="payAmount"></div>
           <div class="form-group"><label>طريقة الدفع</label><select id="payMethod"><option value="نقدي">نقدي</option><option value="شام كاش">شام كاش (أ. عبدالقادر الخطيب)</option></select></div>
         </div>
-        <button class="btn btn-primary" onclick="submitPayment()">✅ قبض وطباعة إيصال</button>
+        <button class="btn btn-primary" onclick="submitPayment()">✅ قبض وطباعة إيصال رسمي</button>
       </div>
 
       <div class="card">
-        <div class="card-header"><h3>💸 تسجيل مصروف أو راتب معلم</h3></div>
+        <div class="card-header">
+          <h3>💸 تسجيل مصروف أو راتب معلم</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="downloadExcelTemplate('expenses')">📄 نموذج مصاريف Excel</button>
+            <label class="btn btn-gold btn-sm" style="cursor:pointer;">
+              📥 استيراد مصاريف Excel
+              <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importExpensesExcel(event)">
+            </label>
+          </div>
+        </div>
         <div class="form-grid">
           <div class="form-group"><label>نوع الصرف</label><select id="expType"><option value="راتب معلم">راتب معلم / موظف</option><option value="مصاريف تشغيلية">مصاريف تشغيلية</option><option value="نقل وصيانة">نقل وصيانة</option></select></div>
           <div class="form-group"><label>البيان والتفاصيل</label><input type="text" id="expDesc" placeholder="راتب شهر 12..."></div>
@@ -549,15 +632,36 @@
         </div>
         <button class="btn btn-danger" onclick="submitExpense()">📤 تسجيل سند الصرف</button>
       </div>
+
+      <!-- سجل الحركات المالية والمصاريف مع الفلترة -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📑 سجل المقبوضات والمصاريف</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="finRecordType" onchange="renderFinanceHistory()">
+              <option value="payments">سجل مقبوضات الأقساط</option>
+              <option value="expenses">سجل المصاريف والرواتب</option>
+            </select>
+            <input type="text" id="finSearch" placeholder="🔍 بحث بالاسم أو البيان..." onkeyup="renderFinanceHistory()">
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead id="finHistoryHead"></thead>
+            <tbody id="finHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <!-- القسم 8: مركز رسائل واتساب -->
     <div id="whatsapp" class="section">
       <div class="card">
         <div class="card-header"><h3>💬 إرسال إشعارات وتذكيرات عبر واتساب</h3></div>
-        <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">
+        <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap; align-items:center;">
           <button class="btn btn-danger" onclick="loadWhatsappList('absent')">قائمة غياب اليوم</button>
           <button class="btn btn-gold" data-finance="1" onclick="loadWhatsappList('due')">قائمة الذمم المالية المستحقة</button>
+          <input type="text" id="waSearch" placeholder="🔍 بحث باسم الطالب..." onkeyup="filterWhatsappTable()" style="flex:1; min-width:200px;">
         </div>
         <table>
           <thead><tr><th>الطالب</th><th>رقم ولي الأمر</th><th>نص الرسالة</th><th>إرسال</th></tr></thead>
@@ -587,7 +691,10 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><h3>🛡️ سجل الرقابة السري (آخر 50 حركة في النظام)</h3></div>
+        <div class="card-header">
+          <h3>🛡️ سجل الرقابة السري (آخر 50 حركة في النظام)</h3>
+          <input type="text" id="auditSearch" placeholder="🔍 بحث في سجل الرقابة..." onkeyup="renderAuditTable()">
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead><tr><th>الوقت والتاريخ</th><th>المستخدم</th><th>الإجراء</th><th>التفاصيل</th></tr></thead>
@@ -637,7 +744,6 @@
   document.getElementById('attDate').value = todayISO;
   document.getElementById('examDate').value = todayISO;
 
-  // توليد خانة معلم واحدة افتراضياً عند فتح قسم المجموعات
   generateTeacherInputs();
 
   function switchPortalTab(tabId, btn) {
@@ -809,11 +915,11 @@
     document.getElementById('stuClassPrintFilter').innerHTML = opts;
     document.getElementById('certClassSelect').innerHTML = opts;
 
-    // تعبئة القائمة المنسدلة للمجموعات في نموذج الطالب
     populateGroupsDropdown();
 
     const busLines = [...new Set(DB.students.map(s => s['خط_الباص']).filter(Boolean))];
     document.getElementById('busLineSelect').innerHTML = '<option value="">-- جميع خطوط الباصات --</option>' + busLines.map(b => `<option value="${b}">${b}</option>`).join('');
+    document.getElementById('stuBusFilter').innerHTML = '<option value="">كل خطوط الباص</option>' + busLines.map(b => `<option value="${b}">${b}</option>`).join('');
 
     renderCharts(classes, totalIncome, totalExpense, totalDue);
     renderAlertsTable();
@@ -821,15 +927,17 @@
     renderBusManifest();
     renderGroupsTable();
     renderTodayAttendance();
+    renderFinanceHistory();
     renderAuditTable();
     updateQueueBadge();
   }
 
-  // تعبئة قائمة المجموعات الفريدة مع أسماء معلميها
   function populateGroupsDropdown() {
     const sel = document.getElementById('stuGroupSelect');
-    if (!sel) return;
-    const currentVal = sel.value;
+    const filterSel = document.getElementById('stuGroupFilter');
+    const grpPageFilter = document.getElementById('grpCodeFilter');
+    const currentVal = sel ? sel.value : '';
+
     const groupMap = {};
     DB.groups.forEach(g => {
       const code = String(g['كود_المجموعة'] || '').trim();
@@ -842,17 +950,25 @@
       }
     });
 
-    const options = Object.keys(groupMap).map(code => {
+    const codes = Object.keys(groupMap);
+    const options = codes.map(code => {
       const info = groupMap[code];
       const teachersSummary = info.teachers.slice(0, 3).join('، ') + (info.teachers.length > 3 ? '...' : '');
       return `<option value="${code}">مجموعة ${code} - ${info.className} [${teachersSummary}]</option>`;
     }).join('');
 
-    sel.innerHTML = `<option value="">-- اختر المجموعة (اختياري) --</option>${options}`;
-    if (currentVal) sel.value = currentVal;
+    if (sel) {
+      sel.innerHTML = `<option value="">-- اختر المجموعة (اختياري) --</option>${options}`;
+      if (currentVal) sel.value = currentVal;
+    }
+    if (filterSel) {
+      filterSel.innerHTML = `<option value="">كل المجموعات</option>` + codes.map(c => `<option value="${c}">مجموعة ${c}</option>`).join('');
+    }
+    if (grpPageFilter) {
+      grpPageFilter.innerHTML = `<option value="">كل المجموعات</option>` + codes.map(c => `<option value="${c}">مجموعة ${c}</option>`).join('');
+    }
   }
 
-  // حساب وتوليد كود الطالب التالي تلقائياً
   function setNextStudentCode() {
     editingStudentCode = null;
     let maxCode = 1000;
@@ -877,6 +993,16 @@
     document.getElementById('stuDueDate').value = '';
     document.getElementById('stuBusLine').value = '';
     setNextStudentCode();
+  }
+
+  function clearStudentFilters() {
+    document.getElementById('stuSearch').value = '';
+    document.getElementById('stuClassPrintFilter').value = '';
+    document.getElementById('stuGroupFilter').value = '';
+    document.getElementById('stuBusFilter').value = '';
+    document.getElementById('stuFinanceFilter').value = '';
+    document.getElementById('stuStatusFilter').value = '';
+    renderStudentsTable();
   }
 
   function renderCharts(classes, income, expense, due) {
@@ -905,7 +1031,19 @@
 
   function renderAlertsTable() {
     const tbody = document.getElementById('alertsTableBody');
-    const flagged = DB.students.filter(s => s['حالة_الطالب'] === 'منقطع' || Number(s['المتبقي'] || 0) > 0);
+    const typeFilter = document.getElementById('alertTypeFilter')?.value || '';
+    const q = (document.getElementById('alertSearch')?.value || '').toLowerCase();
+
+    const flagged = DB.students.filter(s => {
+      const isDropout = s['حالة_الطالب'] === 'منقطع';
+      const hasDue = Number(s['المتبقي'] || 0) > 0;
+      if (!isDropout && !hasDue) return false;
+      if (typeFilter === 'dropout' && !isDropout) return false;
+      if (typeFilter === 'due' && !hasDue) return false;
+      if (q && !String(s['اسم_الطالب']).toLowerCase().includes(q) && !String(s['كود_الطالب']).includes(q)) return false;
+      return true;
+    });
+
     tbody.innerHTML = flagged.map(s => `
       <tr>
         <td><strong>${s['كود_الطالب']}</strong></td>
@@ -919,7 +1057,7 @@
     `).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد تنبيهات حالياً</td></tr>';
   }
 
-  // إضافة أو تعديل طالب مع منع تكرار الكود
+  // إضافة أو تعديل طالب مع منع تكرار الكود والاسم ورقم الهاتف
   function saveStudent() {
     const code = document.getElementById('stuCode').value.trim();
     const name = document.getElementById('stuName').value.trim();
@@ -935,11 +1073,34 @@
 
     if (!code || !name || !className) return alert("يرجى إدخال الكود والاسم والصف!");
 
+    // 1. فحص تكرار الكود
     const existingIdx = DB.students.findIndex(s => String(s['كود_الطالب']) === code);
     if (existingIdx >= 0 && editingStudentCode !== code) {
       if (!confirm(`⚠️ كود الطالب (${code}) مسجل مسبقاً باسم "${DB.students[existingIdx]['اسم_الطالب']}".\nهل تريد تحديث بياناته؟ (اضغط إلغاء لتوليد كود جديد تلقائياً)`)) {
         setNextStudentCode();
         return;
+      }
+    }
+
+    // 2. فحص تكرار الاسم الثلاثي في نفس الصف (منع التكرار البشري)
+    const normalizedNewName = name.replace(/\s+/g, ' ');
+    const duplicateName = DB.students.find(s =>
+      String(s['كود_الطالب']) !== code &&
+      String(s['اسم_الطالب']).replace(/\s+/g, ' ') === normalizedNewName &&
+      String(s['الصف_والشعبة']).trim() === className
+    );
+    if (duplicateName) {
+      return alert(`❌ تنبيه منع التكرار: الطالب "${name}" مسجل مسبقاً في نفس الصف (${className}) بالكود (${duplicateName['كود_الطالب']})!`);
+    }
+
+    // 3. تنبيه ذكي عند تكرار رقم واتساب ولي الأمر (للتحقق إن كانا إخوة أم خطأ إدخال)
+    if (phone) {
+      const cleanNewPhone = cleanPhone(phone);
+      const samePhoneStu = DB.students.find(s => String(s['كود_الطالب']) !== code && cleanPhone(s['رقم_ولي_الأمر']) === cleanNewPhone && cleanNewPhone.length >= 8);
+      if (samePhoneStu) {
+        if (!confirm(`ℹ️ تنبيه: رقم الهاتف (${phone}) مسجل مسبقاً للطالب "${samePhoneStu['اسم_الطالب']}" (كود ${samePhoneStu['كود_الطالب']}).\nهل الطالبان إخوة وتريد متابعة الحفظ؟`)) {
+          return;
+        }
       }
     }
 
@@ -962,6 +1123,41 @@
     resetStudentForm();
   }
 
+  // تحميل نماذج Excel جاهزة لكل قسم
+  function downloadExcelTemplate(type) {
+    const wb = XLSX.utils.book_new();
+    let sampleRows = [];
+    let fileName = "نموذج_مرمرة.xlsx";
+
+    if (type === 'students') {
+      sampleRows = [{
+        "كود_الطالب": 1001, "اسم_الطالب": "أحمد محمد الخطيب", "الصف_والشعبة": "بكالوريا علمي",
+        "كود_المجموعة": "100", "رقم_ولي_الأمر": "963912345678", "إجمالي_القسط": 350,
+        "الخصم": 0, "رسوم_النقل": 50, "المدفوع": 100, "تاريخ_الاستحقاق": "2026-12-30", "خط_الباص": "طريق حلب"
+      }];
+      fileName = "نموذج_استيراد_الطلاب_مرمرة.xlsx";
+    } else if (type === 'groups') {
+      sampleRows = [{
+        "كود_المجموعة": "100", "الصف_والشعبة": "بكالوريا علمي", "اسم_المعلم": "أ. محمد العلي",
+        "المادة": "الرياضيات", "أيام_الدوام": "سبت - اثنين - أربعاء", "الساعة": "10:00",
+        "نظام_الراتب": "شهري", "قيمة_الراتب_أو_الحصة": 200
+      }];
+      fileName = "نموذج_المعلمين_والمجموعات_مرمرة.xlsx";
+    } else if (type === 'grades') {
+      sampleRows = [{ "كود_الطالب": 1001, "الدرجة": 95 }];
+      fileName = "نموذج_رصد_الدرجات_مرمرة.xlsx";
+    } else if (type === 'payments') {
+      sampleRows = [{ "كود_الطالب": 1001, "المبلغ_المدفوع": 100, "طريقة_الدفع": "نقدي" }];
+      fileName = "نموذج_دفعات_الاقساط_مرمرة.xlsx";
+    } else if (type === 'expenses') {
+      sampleRows = [{ "النوع": "راتب معلم", "البيان_والتفاصيل": "راتب شهر 12", "المستفيد": "أ. محمد العلي", "المبلغ": 200 }];
+      fileName = "نموذج_المصاريف_والرواتب_مرمرة.xlsx";
+    }
+
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sampleRows), "البيانات");
+    XLSX.writeFile(wb, fileName);
+  }
+
   function importStudentsExcel(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -969,43 +1165,237 @@
     reader.onload = function(evt) {
       const wb = XLSX.read(evt.target.result, { type: 'binary' });
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-      let count = 0;
+      let added = 0, skipped = 0;
+
       for (const r of rows) {
-        const code = String(r['الكود'] || r['كود_الطالب'] || r['code'] || '').trim();
+        let code = String(r['الكود'] || r['كود_الطالب'] || r['code'] || '').trim();
         const name = String(r['الاسم'] || r['اسم_الطالب'] || r['name'] || '').trim();
         const className = String(r['الصف'] || r['الصف_والشعبة'] || r['class'] || 'عام').trim();
         const groupCode = String(r['المجموعة'] || r['كود_المجموعة'] || r['group'] || '').trim();
         const phone = String(r['الهاتف'] || r['رقم_ولي_الأمر'] || r['phone'] || '').trim();
         const totalFee = Number(r['القسط'] || r['إجمالي_القسط'] || 0);
+        const discount = Number(r['الخصم'] || 0);
+        const busFee = Number(r['رسوم_النقل'] || r['رسوم_الباص'] || 0);
         const paidFee = Number(r['المدفوع'] || 0);
-        if (code && name) {
-          DB.students.push({
-            'كود_الطالب': code, 'اسم_الطالب': name, 'الصف_والشعبة': className, 'كود_المجموعة': groupCode,
-            'رقم_ولي_الأمر': phone, 'إجمالي_القسط': totalFee, 'الخصم': 0, 'رسوم_النقل': 0,
-            'الصافي_المطلوب': totalFee, 'المدفوع': paidFee, 'المتبقي': totalFee - paidFee, 'حالة_الطالب': 'منتظم'
-          });
-          enqueueAction('addStudent', { code, name, className, groupCode, phone, totalFee, paidFee });
-          count++;
+        const dueDate = String(r['تاريخ_الاستحقاق'] || '').trim();
+        const busLine = String(r['خط_الباص'] || '').trim();
+
+        if (!name) continue;
+
+        // منع التكرار عند الاستيراد
+        const exists = DB.students.some(s =>
+          (code && String(s['كود_الطالب']) === code) ||
+          (String(s['اسم_الطالب']).trim() === name && String(s['الصف_والشعبة']).trim() === className)
+        );
+        if (exists) { skipped++; continue; }
+
+        if (!code) {
+          let maxC = 1000;
+          DB.students.forEach(s => { const n = parseInt(s['كود_الطالب'], 10); if (!isNaN(n) && n > maxC) maxC = n; });
+          code = String(maxC + 1);
         }
+
+        const net = (totalFee - discount) + busFee;
+        const due = net - paidFee;
+
+        DB.students.push({
+          'كود_الطالب': code, 'اسم_الطالب': name, 'الصف_والشعبة': className, 'كود_المجموعة': groupCode,
+          'رقم_ولي_الأمر': phone, 'إجمالي_القسط': totalFee, 'الخصم': discount, 'رسوم_النقل': busFee,
+          'الصافي_المطلوب': net, 'المدفوع': paidFee, 'المتبقي': due, 'تاريخ_الاستحقاق': dueDate,
+          'خط_الباص': busLine, 'حالة_الطالب': 'منتظم'
+        });
+        enqueueAction('addStudent', { code, name, className, groupCode, phone, totalFee, discount, busFee, paidFee, dueDate, busLine });
+        added++;
       }
       saveLocal();
       refreshUI();
       setNextStudentCode();
-      alert(`✅ تم استيراد (${count}) طالب بنجاح!`);
+      e.target.value = '';
+      alert(`✅ تم استيراد (${added}) طالب جديد بنجاح!\n${skipped > 0 ? `⚠️ تم تخطي (${skipped}) سجل مكرر.` : ''}`);
     };
     reader.readAsBinaryString(file);
   }
 
-  function renderStudentsTable() {
+  function importGroupsExcel(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const wb = XLSX.read(evt.target.result, { type: 'binary' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const batch = [];
+      let skipped = 0;
+
+      for (const r of rows) {
+        const code = String(r['كود_المجموعة'] || r['المجموعة'] || '').trim();
+        const className = String(r['الصف_والشعبة'] || r['الصف'] || '').trim();
+        const teacher = String(r['اسم_المعلم'] || r['المعلم'] || '').trim();
+        const subject = String(r['المادة'] || '').trim();
+        const days = String(r['أيام_الدوام'] || r['الأيام'] || '').trim();
+        const time = String(r['الساعة'] || '').trim();
+        const salaryType = String(r['نظام_الراتب'] || 'شهري').trim();
+        const salaryAmount = Number(r['قيمة_الراتب_أو_الحصة'] || r['الراتب'] || 0);
+
+        if (!code || !teacher) continue;
+
+        const dup = DB.groups.some(g => String(g['كود_المجموعة']) === code && String(g['اسم_المعلم']) === teacher && String(g['المادة']) === subject);
+        if (dup) { skipped++; continue; }
+
+        const item = { code, teacher, subject, className, days, time, salaryType, salaryAmount };
+        batch.push(item);
+        DB.groups.push({
+          'كود_المجموعة': code, 'اسم_المعلم': teacher, 'المادة': subject,
+          'الصف_والشعبة': className, 'أيام_الدوام': days, 'الساعة': time,
+          'نظام_الراتب': salaryType, 'قيمة_الراتب_أو_الحصة': salaryAmount
+        });
+      }
+
+      if (batch.length) {
+        saveLocal();
+        enqueueAction('addGroup', batch);
+        populateGroupsDropdown();
+        renderGroupsTable();
+      }
+      e.target.value = '';
+      alert(`✅ تم استيراد (${batch.length}) سجل معلم/مجموعة بنجاح!\n${skipped > 0 ? `⚠️ تم تخطي (${skipped}) سجل مكرر.` : ''}`);
+    };
+    reader.readAsBinaryString(file);
+  }
+
+  function importGradesExcel(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const examName = document.getElementById('examName').value.trim() || 'اختبار مستورد';
+    const subject = document.getElementById('examSubject').value.trim() || 'عام';
+    const maxScore = Number(document.getElementById('examMax').value || 100);
+    const date = document.getElementById('examDate').value || todayISO;
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const wb = XLSX.read(evt.target.result, { type: 'binary' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      let added = 0;
+
+      for (const r of rows) {
+        const code = String(r['كود_الطالب'] || r['الكود'] || '').trim();
+        const score = Number(r['الدرجة'] || 0);
+        const stu = DB.students.find(s => String(s['كود_الطالب']) === code);
+        if (!stu) continue;
+
+        const pct = (score / maxScore) * 100;
+        const rating = pct >= 90 ? 'ممتاز' : pct >= 75 ? 'جيد جداً' : pct >= 50 ? 'جيد' : 'دون المستوى';
+
+        tempGrades.push({
+          examCode: 'EX-' + Date.now() + '-' + added, examName, subject,
+          className: stu['الصف_والشعبة'], date, studentCode: code,
+          studentName: stu['اسم_الطالب'], phone: stu['رقم_ولي_الأمر'], score, maxScore, rating
+        });
+        added++;
+      }
+
+      document.getElementById('tempGradesBody').innerHTML = tempGrades.map(g => `
+        <tr>
+          <td>${g.studentCode}</td><td>${g.studentName}</td><td><strong>${g.score}</strong></td>
+          <td>${g.maxScore}</td><td>${g.rating}</td>
+          <td><a class="btn btn-whatsapp btn-sm" target="_blank" href="https://wa.me/${cleanPhone(g.phone)}?text=${encodeURIComponent(`مؤسسة مرمرة التعليمية: حصل الطالب ${g.studentName} في ${g.examName} (${g.subject}) على ${g.score}/${g.maxScore}.`)}">إرسال</a></td>
+        </tr>
+      `).join('');
+      e.target.value = '';
+      alert(`✅ تم تحميل (${added}) درجة في الجدول! اضغط على "حفظ الدرجات" لاعتمادها.`);
+    };
+    reader.readAsBinaryString(file);
+  }
+
+  function importPaymentsExcel(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const wb = XLSX.read(evt.target.result, { type: 'binary' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      let count = 0;
+
+      for (const r of rows) {
+        const code = String(r['كود_الطالب'] || r['الكود'] || '').trim();
+        const amount = Number(r['المبلغ_المدفوع'] || r['المبلغ'] || 0);
+        const method = String(r['طريقة_الدفع'] || 'نقدي').trim();
+        const stu = DB.students.find(s => String(s['كود_الطالب']) === code);
+        if (!stu || amount <= 0) continue;
+
+        stu['المدفوع'] = Number(stu['المدفوع'] || 0) + amount;
+        stu['المتبقي'] = Number(stu['الصافي_المطلوب'] || stu['إجمالي_القسط'] || 0) - stu['المدفوع'];
+        const recId = "REC-" + Math.floor(100000 + Math.random() * 900000);
+
+        DB.finance.unshift({
+          'رقم_الإيصال': recId, 'التاريخ': todayISO, 'كود_الطالب': code,
+          'اسم_الطالب': stu['اسم_الطالب'], 'المبلغ_المدفوع': amount,
+          'المتبقي_بعد_الدفع': stu['المتبقي'], 'طريقة_الدفع': method
+        });
+        enqueueAction('addPayment', { receiptId: recId, code, name: stu['اسم_الطالب'], className: stu['الصف_والشعبة'], amount, method });
+        count++;
+      }
+      saveLocal();
+      refreshUI();
+      e.target.value = '';
+      alert(`✅ تم استيراد وتسجيل (${count}) دفعة قسط بنجاح!`);
+    };
+    reader.readAsBinaryString(file);
+  }
+
+  function importExpensesExcel(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const wb = XLSX.read(evt.target.result, { type: 'binary' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      let count = 0;
+
+      for (const r of rows) {
+        const type = String(r['النوع'] || 'مصاريف تشغيلية').trim();
+        const desc = String(r['البيان_والتفاصيل'] || r['البيان'] || '').trim();
+        const beneficiary = String(r['المستفيد'] || '-').trim();
+        const amount = Number(r['المبلغ'] || 0);
+        if (!desc || amount <= 0) continue;
+
+        DB.expenses.unshift({ 'التاريخ': todayISO, 'النوع': type, 'البيان_والتفاصيل': desc, 'المبلغ': amount, 'المستفيد': beneficiary });
+        enqueueAction('addExpense', { date: todayISO, type, desc, beneficiary, amount });
+        count++;
+      }
+      saveLocal();
+      refreshUI();
+      e.target.value = '';
+      alert(`✅ تم استيراد (${count}) سند صرف بنجاح!`);
+    };
+    reader.readAsBinaryString(file);
+  }
+
+  function getFilteredStudents() {
     const q = document.getElementById('stuSearch').value.toLowerCase();
     const classFilter = document.getElementById('stuClassPrintFilter').value;
-    const filtered = DB.students.filter(s => {
+    const groupFilter = document.getElementById('stuGroupFilter')?.value || '';
+    const busFilter = document.getElementById('stuBusFilter')?.value || '';
+    const finFilter = document.getElementById('stuFinanceFilter')?.value || '';
+    const statusFilter = document.getElementById('stuStatusFilter')?.value || '';
+
+    return DB.students.filter(s => {
       const matchSearch = String(s['اسم_الطالب']).toLowerCase().includes(q) ||
                           String(s['كود_الطالب']).includes(q) ||
+                          String(s['رقم_ولي_الأمر'] || '').includes(q) ||
                           String(s['كود_المجموعة'] || '').toLowerCase().includes(q);
       const matchClass = !classFilter || s['الصف_والشعبة'] === classFilter;
-      return matchSearch && matchClass;
+      const matchGroup = !groupFilter || String(s['كود_المجموعة']) === groupFilter;
+      const matchBus = !busFilter || s['خط_الباص'] === busFilter;
+      const due = Number(s['المتبقي'] || 0);
+      const matchFin = !finFilter || (finFilter === 'due' ? due > 0 : due <= 0);
+      const matchStatus = !statusFilter || (s['حالة_الطالب'] || 'منتظم') === statusFilter;
+      return matchSearch && matchClass && matchGroup && matchBus && matchFin && matchStatus;
     });
+  }
+
+  function renderStudentsTable() {
+    const filtered = getFilteredStudents();
+    document.getElementById('filteredStuCount').textContent = filtered.length;
 
     document.getElementById('studentsTableBody').innerHTML = filtered.map(s => `
       <tr>
@@ -1023,10 +1413,18 @@
           <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s['كود_الطالب']}')" title="حذف الطالب">🗑️</button>
         </td>
       </tr>
-    `).join('');
+    `).join('') || '<tr><td colspan="9" style="text-align:center;">لا توجد نتائج مطابقة للفلتر</td></tr>';
   }
 
-  // ملف الطالب الشامل 360° + التعديل والحذف
+  function exportStudentsExcel() {
+    const list = getFilteredStudents();
+    if (!list.length) return alert("لا توجد بيانات لتصديرها!");
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list), "الطلاب");
+    XLSX.writeFile(wb, `قائمة_طلاب_مؤسسة_مرمرة_${todayISO}.xlsx`);
+  }
+
+  // ملف الطالب الشامل 360°
   function openStudent360(code) {
     const s = DB.students.find(st => String(st['كود_الطالب']) === String(code));
     if (!s) return;
@@ -1119,8 +1517,10 @@
   // إدارة الباصات وكشف السائقين
   function renderBusManifest() {
     const line = document.getElementById('busLineSelect').value;
+    const q = (document.getElementById('busSearch')?.value || '').toLowerCase();
     let riders = DB.students.filter(s => s['خط_الباص']);
     if (line) riders = riders.filter(s => s['خط_الباص'] === line);
+    if (q) riders = riders.filter(s => String(s['اسم_الطالب']).toLowerCase().includes(q) || String(s['الصف_والشعبة']).toLowerCase().includes(q));
 
     document.getElementById('busTableBody').innerHTML = riders.map(s => {
       const todayRec = DB.attendance.find(a => String(a['كود_الطالب']) === String(s['كود_الطالب']) && String(a['التاريخ']).startsWith(todayISO));
@@ -1153,135 +1553,239 @@
     `);
   }
 
-  // الرقابة وإدارة المستخدمين والنسخ الاحتياطي
-  function saveSystemUser() {
-    const u = {
-      username: document.getElementById('usrUsername').value.trim(),
-      password: document.getElementById('usrPassword').value.trim(),
-      fullName: document.getElementById('usrFullName').value.trim(),
-      role: document.getElementById('usrRole').value
-    };
-    if (!u.username || !u.password || !u.fullName) return alert("يرجى تعبئة جميع الحقول!");
-    enqueueAction('manageUser', u);
-    flushSyncQueue(true);
-    alert("✅ تم حفظ حساب الموظف وصلاحياته!");
-  }
-
-  function renderAuditTable() {
-    const tbody = document.getElementById('auditTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = (DB.audit || []).map(a => `
-      <tr>
-        <td>${a['الوقت_والتاريخ']}</td>
-        <td><strong>${a['المستخدم']}</strong></td>
-        <td><span class="badge badge-warning">${a['الإجراء']}</span></td>
-        <td>${a['التفاصيل']}</td>
-      </tr>
-    `).join('') || '<tr><td colspan="4" style="text-align:center;">لا توجد سجلات رقابة بعد</td></tr>';
-  }
-
-  function exportFullBackupExcel() {
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.students), "الطلاب");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.groups), "المعلمون_والمجموعات");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.attendance), "الحضور_والغياب");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.exams), "الامتحانات");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.finance), "المالية");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.expenses), "المصاريف");
-    XLSX.writeFile(wb, `نسخة_احتياطية_مؤسسة_مرمرة_${todayISO}.xlsx`);
-  }
-
-  // الطباعة المزدوجة التلقائية: بطاقة الطالب + بطاقة ولي الأمر تحتها مباشرة
+  // =========================================================================
+  // تصميم البطاقة الاحترافي القياسي CR80 (85.6mm × 54mm) - بطاقة الطالب + ولي الأمر
+  // =========================================================================
   function printBatchCardsA4(singleCode = null) {
-    const filterClass = document.getElementById('stuClassPrintFilter').value;
-    let list = DB.students;
-    if (singleCode) list = DB.students.filter(s => String(s['كود_الطالب']) === String(singleCode));
-    else if (filterClass) list = DB.students.filter(s => s['الصف_والشعبة'] === filterClass);
+    let list = singleCode
+      ? DB.students.filter(s => String(s['كود_الطالب']) === String(singleCode))
+      : getFilteredStudents();
+
     if (!list.length) return alert("لا يوجد طلاب للطباعة!");
 
     const win = window.open('', '_blank');
-    const cardsHtml = list.map(s => `
-      <div class="pair-wrapper">
-        <!-- بطاقة الطالب -->
-        <div class="id-card student-card">
-          <div class="card-top-bar">
-            <span class="inst-name">مؤسسة مرمرة التعليمية</span>
-            <span class="card-tag">بطاقة طالب</span>
+    const cardsHtml = list.map((s, idx) => `
+      <div class="pair-container">
+        <!-- 1. بطاقة الطالب الرسمية (CR80: 85.6mm x 54mm) -->
+        <div class="pvc-card stu-theme">
+          <div class="card-header-band">
+            <div class="logo-circle">م</div>
+            <div class="header-titles">
+              <div class="inst-title">مؤسسة مرمرة التعليمية</div>
+              <div class="inst-addr">مارع - مقابل حديقة الخطيب</div>
+            </div>
+            <div class="role-pill stu-pill">بطاقة طالب</div>
           </div>
-          <div class="id-name">${s['اسم_الطالب']}</div>
-          <div class="id-meta">الصف: <strong>${s['الصف_والشعبة']}</strong> ${s['كود_المجموعة'] ? '| مجموعة: <strong>' + s['كود_المجموعة'] + '</strong>' : ''}</div>
-          <div class="id-meta">خط الباص: ${s['خط_الباص'] || 'بدون'} | الكود: <strong>${s['كود_الطالب']}</strong></div>
-          <svg class="bc" data-code="${s['كود_الطالب']}"></svg>
+
+          <div class="card-body-area">
+            <div class="info-col">
+              <div class="person-name">${s['اسم_الطالب']}</div>
+              <div class="detail-row"><span class="lbl">الصف:</span> <strong>${s['الصف_والشعبة']}</strong></div>
+              <div class="detail-row"><span class="lbl">المجموعة:</span> <strong>${s['كود_المجموعة'] || 'عام'}</strong> | <span class="lbl">الباص:</span> <strong>${s['خط_الباص'] || 'بدون'}</strong></div>
+              <div class="detail-row"><span class="lbl">الكود:</span> <strong class="code-highlight">${s['كود_الطالب']}</strong></div>
+            </div>
+            <div class="qr-col">
+              <div class="qr-box" id="qr_stu_${idx}" data-code="${s['كود_الطالب']}"></div>
+            </div>
+          </div>
+
+          <div class="card-footer-band">
+            <svg class="bc" data-code="${s['كود_الطالب']}"></svg>
+          </div>
         </div>
 
-        <!-- بطاقة ولي الأمر تحتها تلقائياً -->
-        <div class="id-card parent-card">
-          <div class="card-top-bar parent-bar">
-            <span class="inst-name">مؤسسة مرمرة التعليمية</span>
-            <span class="card-tag parent-tag">بطاقة ولي أمر</span>
+        <!-- 2. بطاقة ولي الأمر المرافقة أسفلها مباشرة (CR80: 85.6mm x 54mm) -->
+        <div class="pvc-card parent-theme">
+          <div class="card-header-band parent-band">
+            <div class="logo-circle gold-circle">م</div>
+            <div class="header-titles">
+              <div class="inst-title">مؤسسة مرمرة التعليمية</div>
+              <div class="inst-addr">بطاقة مراجعة واستلام معتمدة</div>
+            </div>
+            <div class="role-pill parent-pill">ولي أمر</div>
           </div>
-          <div class="id-name">ولي أمر الطالب: ${s['اسم_الطالب']}</div>
-          <div class="id-meta">الصف: <strong>${s['الصف_والشعبة']}</strong> | هاتف: <strong dir="ltr">${s['رقم_ولي_الأمر'] || '-'}</strong></div>
-          <div class="id-meta" style="font-size:10.5px; color:#0F2942;">تُبرز هذه البطاقة عند استلام الطالب أو مراجعة الإدارة</div>
-          <svg class="bc" data-code="${s['كود_الطالب']}"></svg>
+
+          <div class="card-body-area">
+            <div class="info-col">
+              <div class="person-name" style="font-size:12px;">ولي أمر: ${s['اسم_الطالب']}</div>
+              <div class="detail-row"><span class="lbl">الصف:</span> <strong>${s['الصف_والشعبة']}</strong></div>
+              <div class="detail-row"><span class="lbl">هاتف ولي الأمر:</span> <strong dir="ltr">${s['رقم_ولي_الأمر'] || '-'}</strong></div>
+              <div class="note-line">تُبرز هذه البطاقة عند استلام الطالب أو مراجعة الإدارة</div>
+            </div>
+            <div class="qr-col">
+              <div class="qr-box" id="qr_par_${idx}" data-code="${s['كود_الطالب']}"></div>
+            </div>
+          </div>
+
+          <div class="card-footer-band parent-footer">
+            <svg class="bc" data-code="${s['كود_الطالب']}"></svg>
+          </div>
         </div>
       </div>
     `).join('');
 
     win.document.write(`
-      <html dir="rtl"><head><title>طباعة بطاقة الطالب وولي الأمر</title>
-      <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
-      <style>
-        @page { size: A4; margin: 8mm; }
-        body { font-family: Tahoma, sans-serif; margin: 0; background: #fff; }
-        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8mm; }
-        .pair-wrapper {
-          display: flex;
-          flex-direction: column;
-          gap: 3mm;
-          border: 1px dashed #94A3B8;
-          padding: 3mm;
-          border-radius: 10px;
-          page-break-inside: avoid;
-        }
-        .id-card {
-          border: 2px solid #0F2942;
-          border-radius: 9px;
-          padding: 7px 10px;
-          text-align: center;
-          height: 54mm;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          background: #FFFFFF;
-        }
-        .student-card { border-top: 6px solid #00A896; }
-        .parent-card { border-top: 6px solid #D4AF37; background: #FAFCFF; }
-        .card-top-bar {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          border-bottom: 1px solid #E2E8F0;
-          padding-bottom: 3px;
-        }
-        .inst-name { font-weight: bold; color: #0F2942; font-size: 13px; }
-        .card-tag {
-          background: #00A896;
-          color: #fff;
-          font-size: 10px;
-          font-weight: bold;
-          padding: 2px 7px;
-          border-radius: 6px;
-        }
-        .parent-tag { background: #0F2942; color: #D4AF37; }
-        .id-name { font-size: 14px; font-weight: bold; color: #0F2942; margin: 2px 0; }
-        .id-meta { font-size: 11px; color: #334155; }
-        svg.bc { max-width: 100%; height: 34px; margin: 0 auto; }
-      </style></head><body><div class="grid">${cardsHtml}</div>
-      <script>
-        document.querySelectorAll('.bc').forEach(el => JsBarcode(el, el.getAttribute('data-code'), { width: 1.7, height: 28, fontSize: 11, margin: 0 }));
-        setTimeout(() => window.print(), 400);
-      <\/script></body></html>
+      <!DOCTYPE html>
+      <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="UTF-8">
+        <title>بطاقات مؤسسة مرمرة التعليمية - CR80</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+        <style>
+          @page { size: A4 portrait; margin: 8mm; }
+          * { box-sizing: border-box; font-family: 'Cairo', Tahoma, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          body { margin: 0; background: #fff; }
+          .sheet-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 92mm);
+            justify-content: center;
+            gap: 6mm;
+          }
+          .pair-container {
+            border: 1px dashed #94A3B8;
+            border-radius: 4mm;
+            padding: 2.5mm;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3mm;
+            page-break-inside: avoid;
+            background: #F8FAFC;
+          }
+          /* المقاس القياسي العالمي لبطاقات PVC CR80 */
+          .pvc-card {
+            width: 85.6mm;
+            height: 54mm;
+            border-radius: 3.2mm;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #FFFFFF;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+            position: relative;
+          }
+          .stu-theme { border: 1.5px solid #0F2942; }
+          .parent-theme { border: 1.5px solid #00A896; }
+
+          .card-header-band {
+            background: linear-gradient(90deg, #0F2942 0%, #183d61 100%);
+            color: #FFFFFF;
+            padding: 1.8mm 3mm;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #00A896;
+          }
+          .parent-band {
+            background: linear-gradient(90deg, #00A896 0%, #028090 100%);
+            border-bottom: 2px solid #0F2942;
+          }
+          .logo-circle {
+            width: 7mm;
+            height: 7mm;
+            border-radius: 50%;
+            background: #00A896;
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid #FFFFFF;
+            flex-shrink: 0;
+          }
+          .gold-circle { background: #0F2942; color: #D4AF37; border-color: #D4AF37; }
+          .header-titles { flex: 1; padding: 0 2mm; text-align: right; }
+          .inst-title { font-size: 10.5px; font-weight: 800; line-height: 1.2; }
+          .inst-addr { font-size: 7.5px; color: #E2E8F0; line-height: 1.2; }
+          .role-pill {
+            font-size: 8.5px;
+            font-weight: 800;
+            padding: 0.6mm 2.2mm;
+            border-radius: 10px;
+            white-space: nowrap;
+          }
+          .stu-pill { background: #00A896; color: #FFFFFF; }
+          .parent-pill { background: #0F2942; color: #D4AF37; }
+
+          .card-body-area {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5mm 3mm;
+            flex: 1;
+            background: radial-gradient(circle at top left, rgba(0,168,150,0.06), transparent 60%);
+          }
+          .info-col { flex: 1; padding-left: 2mm; text-align: right; }
+          .person-name {
+            font-size: 12.5px;
+            font-weight: 900;
+            color: #0F2942;
+            margin-bottom: 1mm;
+            line-height: 1.25;
+          }
+          .detail-row { font-size: 9px; color: #1E293B; line-height: 1.35; }
+          .lbl { color: #64748B; font-weight: 600; }
+          .code-highlight { color: #00A896; font-size: 10px; }
+          .note-line { font-size: 7.5px; color: #0F2942; font-weight: 700; margin-top: 1mm; }
+
+          .qr-col {
+            width: 15mm;
+            height: 15mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #E2E8F0;
+            border-radius: 2mm;
+            padding: 0.8mm;
+            background: #FFFFFF;
+            flex-shrink: 0;
+          }
+          .qr-box img, .qr-box canvas { width: 13.5mm !important; height: 13.5mm !important; }
+
+          .card-footer-band {
+            background: #F8FAFC;
+            border-top: 1px solid #E2E8F0;
+            padding: 1mm 2mm;
+            text-align: center;
+            height: 11.5mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          svg.bc { height: 9.5mm; max-width: 75mm; }
+        </style>
+      </head>
+      <body>
+        <div class="sheet-grid">${cardsHtml}</div>
+        <script>
+          document.querySelectorAll('.bc').forEach(el => {
+            JsBarcode(el, el.getAttribute('data-code'), {
+              format: "CODE128",
+              width: 1.6,
+              height: 22,
+              fontSize: 9,
+              margin: 0,
+              displayValue: true
+            });
+          });
+          document.querySelectorAll('.qr-box').forEach(el => {
+            new QRCode(el, {
+              text: el.getAttribute('data-code'),
+              width: 52,
+              height: 52,
+              colorDark: "#0F2942",
+              colorLight: "#FFFFFF",
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          });
+          setTimeout(() => window.print(), 500);
+        <\/script>
+      </body>
+      </html>
     `);
   }
 
@@ -1384,7 +1888,18 @@
 
   function renderTodayAttendance() {
     const dateVal = document.getElementById('attDate').value || todayISO;
-    const list = DB.attendance.filter(a => String(a['التاريخ']).startsWith(dateVal));
+    const classFilter = document.getElementById('attClassFilter').value;
+    const statusFilter = document.getElementById('attStatusFilter')?.value || '';
+    const q = (document.getElementById('attSearch')?.value || '').toLowerCase();
+
+    const list = DB.attendance.filter(a => {
+      const matchDate = String(a['التاريخ']).startsWith(dateVal);
+      const matchClass = !classFilter || a['الصف_والشعبة'] === classFilter;
+      const matchStatus = !statusFilter || a['الحالة'] === statusFilter;
+      const matchSearch = !q || String(a['اسم_الطالب']).toLowerCase().includes(q) || String(a['كود_الطالب']).includes(q);
+      return matchDate && matchClass && matchStatus && matchSearch;
+    });
+
     document.getElementById('todayAttCount').textContent = list.length;
     document.getElementById('todayAttTable').innerHTML = list.map(a => {
       const stu = DB.students.find(s => String(s['كود_الطالب']) === String(a['كود_الطالب'])) || {};
@@ -1400,7 +1915,40 @@
           <td><a class="btn btn-whatsapp btn-sm" target="_blank" href="https://wa.me/${cleanPhone(stu['رقم_ولي_الأمر'])}?text=${encodeURIComponent(msg)}">واتساب</a></td>
         </tr>
       `;
-    }).join('');
+    }).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد سجلات مطابقة</td></tr>';
+  }
+
+  function printDailyAbsenceSheet() {
+    const dateVal = document.getElementById('attDate').value || todayISO;
+    const absents = DB.attendance.filter(a => String(a['التاريخ']).startsWith(dateVal) && a['الحالة'] === 'غائب');
+    if (!absents.length) return alert("لا يوجد طلاب غائبون في هذا التاريخ!");
+
+    const win = window.open('', '_blank');
+    win.document.write(`
+      <html dir="rtl"><head><title>كشف الغياب اليومي - ${dateVal}</title>
+      <style>
+        body { font-family: Tahoma, sans-serif; padding: 20px; }
+        .hdr { text-align: center; border-bottom: 2px solid #0F2942; padding-bottom: 10px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        th, td { border: 1px solid #0F2942; padding: 8px; text-align: right; font-size: 13px; }
+        th { background: #0F2942; color: #fff; }
+      </style></head><body>
+      <div class="hdr">
+        <h2 style="margin:0; color:#0F2942;">مؤسسة مرمرة التعليمية</h2>
+        <p style="margin:4px 0;">كشف الغياب اليومي الرسمي | التاريخ: <strong>${dateVal}</strong></p>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>كود الطالب</th><th>اسم الطالب</th><th>الصف والشعبة</th><th>ملاحظة</th></tr></thead>
+        <tbody>
+          ${absents.map((a, i) => `<tr><td>${i + 1}</td><td>${a['كود_الطالب']}</td><td><strong>${a['اسم_الطالب']}</strong></td><td>${a['الصف_والشعبة']}</td><td>${a['ملاحظة_الحصة'] || '-'}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="display:flex; justify-content:space-between; font-weight:bold; margin-top:30px;">
+        <span>مشرف الدوام: __________________</span>
+        <span>مدير المدرسة: أ. عبدالقادر الخطيب</span>
+      </div>
+      <script>window.print();<\/script></body></html>
+    `);
   }
 
   function toggleCameraScanner() {
@@ -1411,9 +1959,7 @@
     html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, (txt) => processBarcodeScan(txt));
   }
 
-  // ==========================================
   // نظام المعلمين والمجموعات المتعدد (Many-to-Many)
-  // ==========================================
   function createTeacherRowHTML(index) {
     return `
       <div class="teacher-row-box" id="tRow_${index}">
@@ -1437,9 +1983,7 @@
     const count = Math.max(1, Math.min(20, Number(document.getElementById('grpTeacherCount').value || 1)));
     const container = document.getElementById('groupTeachersContainer');
     let html = '';
-    for (let i = 1; i <= count; i++) {
-      html += createTeacherRowHTML(i);
-    }
+    for (let i = 1; i <= count; i++) html += createTeacherRowHTML(i);
     container.innerHTML = html;
   }
 
@@ -1457,6 +2001,7 @@
 
     const rows = document.querySelectorAll('#groupTeachersContainer .teacher-row-box');
     const batch = [];
+    let skipped = 0;
 
     rows.forEach(row => {
       const teacher = row.querySelector('.t-name').value.trim();
@@ -1467,6 +2012,9 @@
       const salaryAmount = Number(row.querySelector('.t-sal-amount').value || 0);
 
       if (teacher) {
+        const dup = DB.groups.some(g => String(g['كود_المجموعة']) === code && String(g['اسم_المعلم']) === teacher && String(g['المادة']) === subject);
+        if (dup) { skipped++; return; }
+
         const item = { code, teacher, subject, className, days, time, salaryType, salaryAmount };
         batch.push(item);
         DB.groups.push({
@@ -1477,13 +2025,15 @@
       }
     });
 
-    if (!batch.length) return alert("يرجى إدخال اسم معلم واحد على الأقل!");
+    if (!batch.length && skipped === 0) return alert("يرجى إدخال اسم معلم واحد على الأقل!");
 
-    saveLocal();
-    enqueueAction('addGroup', batch);
-    populateGroupsDropdown();
-    renderGroupsTable();
-    alert(`✅ تم حفظ المجموعة (${code}) مع (${batch.length}) معلمين بنجاح!`);
+    if (batch.length) {
+      saveLocal();
+      enqueueAction('addGroup', batch);
+      populateGroupsDropdown();
+      renderGroupsTable();
+    }
+    alert(`✅ تم حفظ (${batch.length}) معلم في المجموعة (${code})!\n${skipped > 0 ? `⚠️ تم منع تكرار (${skipped}) سجل موجود مسبقاً.` : ''}`);
   }
 
   function deleteGroupEntry(idx) {
@@ -1499,11 +2049,14 @@
 
   function renderGroupsTable() {
     const q = (document.getElementById('grpSearch')?.value || '').toLowerCase();
+    const codeFilter = document.getElementById('grpCodeFilter')?.value || '';
+
     document.getElementById('groupsTableBody').innerHTML = DB.groups.map((g, idx) => {
-      const match = String(g['كود_المجموعة'] || '').toLowerCase().includes(q) ||
+      const matchCode = !codeFilter || String(g['كود_المجموعة']) === codeFilter;
+      const matchQ = !q || String(g['كود_المجموعة'] || '').toLowerCase().includes(q) ||
                     String(g['اسم_المعلم'] || '').toLowerCase().includes(q) ||
                     String(g['المادة'] || '').toLowerCase().includes(q);
-      if (!match) return '';
+      if (!matchCode || !matchQ) return '';
       return `
         <tr>
           <td><span class="badge badge-info">${g['كود_المجموعة'] || '-'}</span></td>
@@ -1525,6 +2078,10 @@
     const maxScore = Number(document.getElementById('examMax').value || 100);
     const stu = DB.students.find(s => String(s['كود_الطالب']) === code);
     if (!stu) return alert("كود الطالب غير موجود!");
+
+    if (tempGrades.some(g => g.studentCode === code)) {
+      return alert("⚠️ تم إدخال درجة هذا الطالب مسبقاً في القائمة الحالية!");
+    }
 
     const pct = (score / maxScore) * 100;
     const rating = pct >= 90 ? 'ممتاز' : pct >= 75 ? 'جيد جداً' : pct >= 50 ? 'جيد' : 'دون المستوى';
@@ -1641,7 +2198,37 @@
     saveLocal();
     enqueueAction('addPayment', { receiptId: recId, code, name: stu['اسم_الطالب'], className: stu['الصف_والشعبة'], amount, method });
     refreshUI();
-    alert(`✅ تم استلام ${amount}$ بنجاح! المتبقي: ${stu['المتبقي']}$`);
+
+    if (confirm(`✅ تم استلام ${amount}$ بنجاح! المتبقي: ${stu['المتبقي']}$\nهل تريد طباعة إيصال القبض الآن؟`)) {
+      printPaymentReceipt(recId, stu, amount, method);
+    }
+  }
+
+  function printPaymentReceipt(recId, stu, amount, method) {
+    const win = window.open('', '_blank');
+    win.document.write(`
+      <html dir="rtl"><head><title>إيصال قبض - ${recId}</title>
+      <style>
+        body { font-family: Tahoma, sans-serif; padding: 20px; }
+        .rec-box { max-width: 500px; margin: auto; border: 2px solid #0F2942; border-top: 6px solid #00A896; border-radius: 10px; padding: 20px; }
+        .row { display: flex; justify-content: space-between; margin: 10px 0; border-bottom: 1px dashed #CBD5E1; padding-bottom: 6px; font-size: 14px; }
+      </style></head><body>
+      <div class="rec-box">
+        <h2 style="text-align:center; color:#0F2942; margin:0;">مؤسسة مرمرة التعليمية</h2>
+        <p style="text-align:center; color:#00A896; font-weight:bold; margin:4px 0 15px;">إيصال قبض مالي رسمي (${recId})</p>
+        <div class="row"><span>التاريخ:</span><strong>${todayISO}</strong></div>
+        <div class="row"><span>اسم الطالب:</span><strong>${stu['اسم_الطالب']} (${stu['كود_الطالب']})</strong></div>
+        <div class="row"><span>الصف:</span><strong>${stu['الصف_والشعبة']}</strong></div>
+        <div class="row"><span>المبلغ المقبوض:</span><strong style="color:#16A34A; font-size:16px;">${amount} $</strong></div>
+        <div class="row"><span>طريقة الدفع:</span><strong>${method}</strong></div>
+        <div class="row"><span>الرصيد المتبقي:</span><strong style="color:#DC2626;">${stu['المتبقي']} $</strong></div>
+        <div style="margin-top:25px; display:flex; justify-content:space-between; font-size:13px; font-weight:bold;">
+          <span>المستلم: ${currentUser.fullName}</span>
+          <span>ختم الإدارة: __________</span>
+        </div>
+      </div>
+      <script>window.print();<\/script></body></html>
+    `);
   }
 
   function submitExpense() {
@@ -1656,6 +2243,36 @@
     enqueueAction('addExpense', { date: todayISO, type, desc, beneficiary, amount });
     refreshUI();
     alert("✅ تم تسجيل سند الصرف!");
+  }
+
+  function renderFinanceHistory() {
+    const type = document.getElementById('finRecordType')?.value || 'payments';
+    const q = (document.getElementById('finSearch')?.value || '').toLowerCase();
+    const thead = document.getElementById('finHistoryHead');
+    const tbody = document.getElementById('finHistoryBody');
+    if (!thead || !tbody) return;
+
+    if (type === 'payments') {
+      thead.innerHTML = '<tr><th>الإيصال</th><th>التاريخ</th><th>الكود</th><th>الطالب</th><th>المبلغ</th><th>المتبقي</th><th>الطريقة</th></tr>';
+      const list = DB.finance.filter(f => !q || String(f['اسم_الطالب']).toLowerCase().includes(q) || String(f['كود_الطالب']).includes(q));
+      tbody.innerHTML = list.map(f => `
+        <tr>
+          <td>${f['رقم_الإيصال'] || '-'}</td><td>${f['التاريخ']}</td><td>${f['كود_الطالب']}</td>
+          <td><strong>${f['اسم_الطالب']}</strong></td><td style="color:var(--success); font-weight:bold;">${f['المبلغ_المدفوع']} $</td>
+          <td>${f['المتبقي_بعد_الدفع']} $</td><td>${f['طريقة_الدفع']}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد مقبوضات</td></tr>';
+    } else {
+      thead.innerHTML = '<tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المستفيد</th><th>المبلغ</th></tr>';
+      const list = DB.expenses.filter(x => !q || String(x['البيان_والتفاصيل']).toLowerCase().includes(q) || String(x['المستفيد']).toLowerCase().includes(q));
+      tbody.innerHTML = list.map(x => `
+        <tr>
+          <td>${x['التاريخ']}</td><td><span class="badge badge-warning">${x['النوع']}</span></td>
+          <td>${x['البيان_والتفاصيل']}</td><td>${x['المستفيد'] || '-'}</td>
+          <td style="color:var(--danger); font-weight:bold;">${x['المبلغ']} $</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد مصاريف</td></tr>';
+    }
   }
 
   function publishOnlineQuiz() {
@@ -1791,10 +2408,56 @@
     }
     tbody.innerHTML = rows.map(r => `
       <tr>
-        <td>${r.name}</td><td>${r.phone || '-'}</td><td>${r.msg}</td>
+        <td><strong>${r.name}</strong></td><td>${r.phone || '-'}</td><td>${r.msg}</td>
         <td><a class="btn btn-whatsapp btn-sm" target="_blank" href="https://wa.me/${cleanPhone(r.phone)}?text=${encodeURIComponent(r.msg)}">إرسال</a></td>
       </tr>
     `).join('') || '<tr><td colspan="4" style="text-align:center;">لا توجد بيانات</td></tr>';
+  }
+
+  function filterWhatsappTable() {
+    const q = (document.getElementById('waSearch')?.value || '').toLowerCase();
+    document.querySelectorAll('#whatsappListBody tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  function saveSystemUser() {
+    const u = {
+      username: document.getElementById('usrUsername').value.trim(),
+      password: document.getElementById('usrPassword').value.trim(),
+      fullName: document.getElementById('usrFullName').value.trim(),
+      role: document.getElementById('usrRole').value
+    };
+    if (!u.username || !u.password || !u.fullName) return alert("يرجى تعبئة جميع الحقول!");
+    enqueueAction('manageUser', u);
+    flushSyncQueue(true);
+    alert("✅ تم حفظ حساب الموظف وصلاحياته!");
+  }
+
+  function renderAuditTable() {
+    const tbody = document.getElementById('auditTableBody');
+    if (!tbody) return;
+    const q = (document.getElementById('auditSearch')?.value || '').toLowerCase();
+    const list = (DB.audit || []).filter(a => !q || JSON.stringify(a).toLowerCase().includes(q));
+    tbody.innerHTML = list.map(a => `
+      <tr>
+        <td>${a['الوقت_والتاريخ']}</td>
+        <td><strong>${a['المستخدم']}</strong></td>
+        <td><span class="badge badge-warning">${a['الإجراء']}</span></td>
+        <td>${a['التفاصيل']}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" style="text-align:center;">لا توجد سجلات رقابة بعد</td></tr>';
+  }
+
+  function exportFullBackupExcel() {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.students), "الطلاب");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.groups), "المعلمون_والمجموعات");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.attendance), "الحضور_والغياب");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.exams), "الامتحانات");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.finance), "المالية");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(DB.expenses), "المصاريف");
+    XLSX.writeFile(wb, `نسخة_احتياطية_مؤسسة_مرمرة_${todayISO}.xlsx`);
   }
 
   function cleanPhone(p) { return String(p || '').replace(/[^0-9]/g, ''); }
