@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0F2942" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>نظام مؤسسة مرمرة التعليمية المتكامل | Final Gold ERP v5.0</title>
+  <title>مؤسسة مرمرة التعليمية | المنظومة الذكية المتكاملة v6.0</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -33,7 +33,7 @@
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
 
-    /* شاشة الدخول والبوابات */
+    /* شاشة الدخول المعزولة لكل بوابة */
     #loginScreen {
       min-height: 100vh;
       display: flex;
@@ -53,13 +53,18 @@
       text-align: center;
     }
     .login-card h1 { color: var(--navy); margin: 0 0 4px; font-size: 23px; font-weight: 800; }
-    .login-card p { color: var(--muted); margin: 0 0 20px; font-size: 13px; }
-    .portal-tabs { display: flex; gap: 6px; margin-bottom: 20px; background: #F1F5F9; padding: 5px; border-radius: 10px; }
-    .portal-tab {
-      flex: 1; padding: 8px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700;
-      cursor: pointer; background: transparent; color: var(--muted); transition: 0.2s;
+    .login-card p { color: var(--muted); margin: 0 0 18px; font-size: 13px; }
+    .portal-badge-header {
+      display: inline-block;
+      background: #F0FDF9;
+      color: var(--navy);
+      border: 1px solid var(--turquoise);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 18px;
     }
-    .portal-tab.active { background: var(--navy); color: var(--white); }
 
     /* الهيكل العام للإدارة */
     #appScreen { display: none; min-height: 100vh; }
@@ -215,28 +220,25 @@
 </head>
 <body>
 
-<!-- 1. شاشة البوابات -->
+<!-- 1. شاشة البوابات المعزولة (كل فئة ترى شاشتها الخاصة فقط) -->
 <div id="loginScreen">
   <div class="login-card">
     <h1>مؤسسة مرمرة التعليمية</h1>
     <p>مارع - مقابل حديقة الخطيب | المنظومة الذكية المتكاملة</p>
 
-    <div class="portal-tabs">
-      <button class="portal-tab active" onclick="switchPortalTab('adminTab', this)">🔐 الإدارة والمعلمون</button>
-      <button class="portal-tab" id="parentTabBtn" onclick="switchPortalTab('parentTab', this)">👨‍👩‍👦 ولي الأمر</button>
-      <button class="portal-tab" onclick="switchPortalTab('studentQuizTab', this)">📝 اختبار طالب</button>
-    </div>
-
-    <!-- تبويب الإدارة والمعلمين -->
-    <div id="adminTab">
-      <div class="form-group"><label>اسم المستخدم (الإدارة أو المعلم)</label><input type="text" id="loginUser" value="admin" placeholder="اسم المستخدم..."></div>
-      <div class="form-group"><label>كلمة المرور</label><input type="password" id="loginPass" value="1234" onkeyup="if(event.key==='Enter') handleLogin()"></div>
+    <!-- أ. بوابة الإدارة والمعلمين (تظهر فقط في الرابط الرئيسي دون ?portal=parent أو ?portal=student) -->
+    <div id="adminTab" style="display:none; text-align:right;">
+      <div style="text-align:center;"><span class="portal-badge-header">🔐 بوابة الإدارة والهيئة التدريسية</span></div>
+      <div class="form-group"><label>اسم المستخدم</label><input type="text" id="loginUser" placeholder="اسم المستخدم..."></div>
+      <div class="form-group"><label>كلمة المرور</label><input type="password" id="loginPass" placeholder="••••••••" onkeyup="if(event.key==='Enter') handleLogin()"></div>
       <button class="btn btn-primary" style="width:100%; font-size:15px;" onclick="handleLogin()">تسجيل الدخول الآمن</button>
-      <p id="loginStatus" style="color:var(--navy); margin-top:12px; font-weight:700; font-size:13px;"></p>
+      <p id="loginStatus" style="color:var(--navy); margin-top:12px; font-weight:700; font-size:13px; text-align:center;"></p>
     </div>
 
-    <!-- تبويب ولي الأمر (دخول بالباركود المربع QR أو الكود + حفظ الجلسة) -->
+    <!-- ب. بوابة ولي الأمر المعزولة (?portal=parent أو ?parent=كود_الطالب) -->
     <div id="parentTab" style="display:none; text-align:right;">
+      <div style="text-align:center;"><span class="portal-badge-header">👨‍👩‍👦 بوابة متابعة ولي الأمر الذكية</span></div>
+
       <div id="savedParentBanner" style="display:none; background:#E0F2FE; border:1px solid var(--turquoise); padding:10px; border-radius:10px; margin-bottom:12px; justify-content:space-between; align-items:center;">
         <span style="font-size:13px; font-weight:700; color:var(--navy);">✅ مسجل الدخول تلقائياً</span>
         <button class="btn btn-danger btn-sm" onclick="logoutParentPortal()">تبديل الطالب</button>
@@ -249,7 +251,7 @@
         <div id="parentQrReader" style="display:none; margin-bottom:12px; border-radius:10px; overflow:hidden;"></div>
 
         <div class="form-group">
-          <label>أو أدخل كود الطالب يدوياً:</label>
+          <label>أو أدخل كود الطالب الخاص:</label>
           <input type="text" id="parentStuCode" placeholder="مثلاً: 1001" onkeyup="if(event.key==='Enter') checkParentPortal()">
         </div>
         <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:12px; cursor:pointer;">
@@ -259,13 +261,14 @@
         <button class="btn btn-navy" style="width:100%;" onclick="checkParentPortal()">🔍 عرض ملف الطالب</button>
       </div>
 
-      <div id="parentPortalResult" style="margin-top:15px; max-height:380px; overflow-y:auto;"></div>
+      <div id="parentPortalResult" style="margin-top:15px; max-height:420px; overflow-y:auto;"></div>
     </div>
 
-    <!-- تبويب اختبار الطالب -->
+    <!-- ج. بوابة اختبارات الطلاب المعزولة (?portal=student) -->
     <div id="studentQuizTab" style="display:none; text-align:right;">
-      <div class="form-group"><label>كود الطالب</label><input type="text" id="quizStuCode" placeholder="كودك الخاص..."></div>
-      <div class="form-group"><label>كود الاختبار الإلكتروني</label><input type="text" id="quizAccessCode" placeholder="الكود المرسل من المعلم..."></div>
+      <div style="text-align:center;"><span class="portal-badge-header">📝 بوابة الاختبارات الإلكترونية للطلاب</span></div>
+      <div class="form-group"><label>كود الطالب</label><input type="text" id="quizStuCode" placeholder="أدخل كودك الخاص..."></div>
+      <div class="form-group"><label>كود الاختبار الإلكتروني</label><input type="text" id="quizAccessCode" placeholder="أدخل كود الاختبار..."></div>
       <button class="btn btn-gold" style="width:100%;" onclick="startStudentOnlineQuiz()">🚀 بدء الاختبار الآن</button>
       <div id="onlineQuizRunner" style="margin-top:15px;"></div>
     </div>
@@ -288,10 +291,10 @@
       <button class="nav-btn" data-role="teacher_allowed" onclick="showSection('exams', this)">📝 الامتحانات ورصد الدرجات</button>
       <button class="nav-btn" data-role="accountant" onclick="showSection('finance', this)">💰 المالية والأقساط والمصاريف</button>
       <button class="nav-btn" data-admin-or-sup="1" onclick="showSection('whatsapp', this)">💬 مركز رسائل واتساب</button>
-      <button class="nav-btn" data-admin="1" onclick="showSection('audit', this)">🛡️ الرقابة والصلاحيات والنسخ</button>
+      <button class="nav-btn" data-admin="1" onclick="showSection('audit', this)">🛡️ الرقابة والصلاحيات والروابط</button>
     </div>
     <div style="padding:15px; border-top:1px solid rgba(255,255,255,0.1);">
-      <button class="btn btn-danger" style="width:100%;" onclick="location.reload()">تسجيل خروج</button>
+      <button class="btn btn-danger" style="width:100%;" onclick="logoutAdmin()">تسجيل خروج</button>
     </div>
   </aside>
 
@@ -542,16 +545,15 @@
         </div>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>كود المجموعة</th><th>الصف</th><th>اسم المعلم</th><th>المادة</th><th>الأيام</th><th>الساعة</th><th>الراتب</th><th>حذف</th></tr></thead>
+            <thead><tr><th>كود المجموعة</th><th>الصف</th><th>اسم المعلم</th><th>المادة</th><th>الأيام</th><th>الساعة</th><th>الراتب</th><th>إجراءات</th></tr></thead>
             <tbody id="groupsTableBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- القسم 6: الامتحانات والشهادات (متاح للإدارة وللمعلمين بحساباتهم الخاصة) -->
+    <!-- القسم 6: الامتحانات والشهادات -->
     <div id="exams" class="section">
-      <!-- شريط خاص بالمعلم لعرض طلاب مجموعاته بسرعة -->
       <div class="card" id="teacherQuickGroupCard" style="display:none; border-right:5px solid var(--gold);">
         <div class="card-header">
           <h3>👨‍🏫 مجموعاتي وطلابي المسجلون</h3>
@@ -708,12 +710,18 @@
       </div>
     </div>
 
-    <!-- القسم 9: الرقابة والصلاحيات وإنشاء حسابات المعلمين والموظفين -->
+    <!-- القسم 9: الرقابة والصلاحيات وروابط البوابات المعزولة -->
     <div id="audit" class="section">
-      <div class="card">
+      <!-- بطاقة روابط البوابات المعزولة للمشاركة السريعة -->
+      <div class="card" style="border-right: 5px solid var(--gold);">
         <div class="card-header">
-          <h3>📦 النسخ الاحتياطي الشامل وتصدير البيانات</h3>
-          <button class="btn btn-primary" onclick="exportFullBackupExcel()">📥 تحميل نسخة احتياطية كاملة (Excel)</button>
+          <h3>🔗 روابط البوابات المعزولة (للمشاركة مع أولياء الأمور والطلاب)</h3>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">هذه الروابط تفتح بوابة ولي الأمر أو الطالب فقط دون إظهار أزرار دخول الإدارة أو المعلمين:</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="copyIsolatedPortalLink('parent')">📋 نسخ رابط بوابة ولي الأمر</button>
+          <button class="btn btn-gold" onclick="copyIsolatedPortalLink('student')">📋 نسخ رابط اختبارات الطلاب</button>
+          <button class="btn btn-navy" onclick="exportFullBackupExcel()">📥 تحميل نسخة احتياطية كاملة (Excel)</button>
         </div>
       </div>
 
@@ -795,30 +803,60 @@
   generateTeacherInputs();
 
   // =========================================================================
-  // التشغيل التلقائي لبوابة ولي الأمر عبر الرابط (?parent=كود) أو الجلسة المحفوظة
+  // التوجيه المعزول للبوابات (عزل تام لبوابة ولي الأمر والطالب عن الإدارة)
   // =========================================================================
   window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
+    const portalMode = params.get('portal');
     const qrParentCode = params.get('parent');
     const savedParentCode = localStorage.getItem('marmara_saved_parent_code');
 
-    if (qrParentCode) {
-      switchPortalTab('parentTab', document.getElementById('parentTabBtn'));
-      document.getElementById('parentStuCode').value = qrParentCode;
-      document.getElementById('rememberParentChk').checked = true;
-      checkParentPortal(qrParentCode);
-    } else if (savedParentCode) {
-      switchPortalTab('parentTab', document.getElementById('parentTabBtn'));
+    // 1. إذا فتح الرابط عبر باركود بطاقة ولي الأمر (?parent=1001) أو رابط بوابة ولي الأمر (?portal=parent)
+    if (qrParentCode || portalMode === 'parent') {
+      document.getElementById('parentTab').style.display = 'block';
+      const codeToLoad = qrParentCode || savedParentCode;
+      if (codeToLoad) {
+        document.getElementById('parentStuCode').value = codeToLoad;
+        document.getElementById('rememberParentChk').checked = true;
+        checkParentPortal(codeToLoad);
+      }
+      return;
+    }
+
+    // 2. إذا فتح رابط اختبارات الطلاب (?portal=student)
+    if (portalMode === 'student') {
+      document.getElementById('studentQuizTab').style.display = 'block';
+      return;
+    }
+
+    // 3. إذا كان ولي الأمر قد حفظ تسجيل دخوله مسبقاً على جواله وفتح الرابط العادي
+    if (savedParentCode && !sessionStorage.getItem('marmara_admin_session')) {
+      document.getElementById('parentTab').style.display = 'block';
       document.getElementById('parentStuCode').value = savedParentCode;
       checkParentPortal(savedParentCode);
+      return;
+    }
+
+    // 4. الوضع الافتراضي: عرض شاشة دخول الإدارة والمعلمين فقط
+    document.getElementById('adminTab').style.display = 'block';
+    const savedAdmin = sessionStorage.getItem('marmara_admin_session');
+    if (savedAdmin) {
+      try {
+        currentUser = JSON.parse(savedAdmin);
+        enterApp();
+        syncAllData();
+      } catch (e) {}
     }
   });
 
-  function switchPortalTab(tabId, btn) {
-    ['adminTab', 'parentTab', 'studentQuizTab'].forEach(id => document.getElementById(id).style.display = 'none');
-    document.getElementById(tabId).style.display = 'block';
-    document.querySelectorAll('.portal-tab').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+  function copyIsolatedPortalLink(type) {
+    const base = window.location.origin + window.location.pathname;
+    const url = `${base}?portal=${type}`;
+    navigator.clipboard.writeText(url).then(() => {
+      alert(`✅ تم نسخ رابط ${type === 'parent' ? 'بوابة ولي الأمر' : 'اختبارات الطلاب'} المعزول:\n${url}`);
+    }).catch(() => {
+      prompt("انسخ الرابط التالي:", url);
+    });
   }
 
   function playBeep(success = true) {
@@ -848,6 +886,7 @@
       const data = await res.json();
       if (data.status === 'success') {
         currentUser = data.user;
+        sessionStorage.setItem('marmara_admin_session', JSON.stringify(currentUser));
         enterApp();
         await syncAllData();
       } else {
@@ -857,11 +896,17 @@
     } catch (e) {
       if (username === 'admin' && password === '1234') {
         currentUser = { fullName: 'أ. عبدالقادر الخطيب (وضع أوفلاين)', role: 'مدير عام', subjectOrGroup: '' };
+        sessionStorage.setItem('marmara_admin_session', JSON.stringify(currentUser));
         enterApp();
       } else {
         statusEl.textContent = "⚠️ تعذر الاتصال بالإنترنت للتحقق.";
       }
     }
+  }
+
+  function logoutAdmin() {
+    sessionStorage.removeItem('marmara_admin_session');
+    location.reload();
   }
 
   function enterApp() {
@@ -878,7 +923,6 @@
     } else if (currentUser.role === 'محاسب') {
       document.querySelectorAll('[data-role="supervisor"]').forEach(el => el.style.display = 'none');
     } else if (currentUser.role === 'معلم') {
-      // إخفاء كافة الأقسام الإدارية والمالية عن المعلم وإبقاء قسم الامتحانات ورصد الدرجات فقط
       document.querySelectorAll('[data-admin-or-sup="1"], [data-role="supervisor"], [data-role="accountant"], [data-finance="1"]').forEach(el => el.style.display = 'none');
       showSection('exams');
       setupTeacherWorkspace();
@@ -888,7 +932,6 @@
     if (currentUser.role !== 'معلم') setNextStudentCode();
   }
 
-  // تجهيز مساحة عمل المعلم لعرض مجموعاته وطلابه
   function setupTeacherWorkspace() {
     const card = document.getElementById('teacherQuickGroupCard');
     if (!card) return;
@@ -898,7 +941,6 @@
       document.getElementById('examSubject').value = currentUser.subjectOrGroup;
     }
 
-    // البحث عن المجموعات المرتبطة باسم المعلم أو الكود المخصص له
     const tName = String(currentUser.fullName || '').trim();
     const myGroups = DB.groups.filter(g =>
       String(g['اسم_المعلم'] || '').includes(tName) ||
@@ -913,7 +955,6 @@
         return `<option value="${c}">مجموعة ${c} - ${info['الصف_والشعبة'] || ''} (${info['المادة'] || ''})</option>`;
       }).join('');
     } else {
-      // في حال لم يُربط المعلم بمجموعة بعد، نعرض كل المجموعات المتاحة ليختار منها
       const allCodes = [...new Set(DB.groups.map(g => String(g['كود_المجموعة'])).filter(Boolean))];
       sel.innerHTML = '<option value="">-- اختر المجموعة --</option>' + allCodes.map(c => `<option value="${c}">مجموعة ${c}</option>`).join('');
     }
@@ -1707,7 +1748,6 @@
 
   // =========================================================================
   // تصميم البطاقة الاحترافي القياسي CR80 (85.6mm × 54mm)
-  // بطاقة الطالب + بطاقة ولي الأمر بباركود مربع (QR) للدخول المباشر لملف الابن
   // =========================================================================
   function printBatchCardsA4(singleCode = null) {
     let list = singleCode
@@ -1716,7 +1756,6 @@
 
     if (!list.length) return alert("لا يوجد طلاب للطباعة!");
 
-    // بناء رابط البوابة المباشر لولي الأمر بحيث يفتح ملف ابنه فوراً عند مسح الـ QR بكاميرا الجوال
     const baseAppUrl = window.location.origin + window.location.pathname;
 
     const win = window.open('', '_blank');
@@ -2193,6 +2232,17 @@
     alert(`✅ تم حفظ (${batch.length}) معلم في المجموعة (${code})!\n${skipped > 0 ? `⚠️ تم منع تكرار (${skipped}) سجل موجود مسبقاً.` : ''}`);
   }
 
+  function payTeacherFromGroup(idx) {
+    const g = DB.groups[idx];
+    if (!g) return;
+    showSection('finance');
+    document.getElementById('expType').value = 'راتب معلم';
+    document.getElementById('expDesc').value = `مستحقات مجموعة (${g['كود_المجموعة']}) - مادة ${g['المادة'] || ''}`;
+    document.getElementById('expBeneficiary').value = g['اسم_المعلم'];
+    document.getElementById('expAmount').value = g['قيمة_الراتب_أو_الحصة'] || 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function deleteGroupEntry(idx) {
     const g = DB.groups[idx];
     if (!g) return;
@@ -2223,7 +2273,10 @@
           <td>${g['أيام_الدوام'] || '-'}</td>
           <td>${g['الساعة'] || '-'}</td>
           <td>${g['قيمة_الراتب_أو_الحصة'] || 0} $ (${g['نظام_الراتب'] || 'شهري'})</td>
-          <td><button class="btn btn-danger btn-sm" onclick="deleteGroupEntry(${idx})">🗑️</button></td>
+          <td style="display:flex; gap:4px;">
+            <button class="btn btn-gold btn-sm" onclick="payTeacherFromGroup(${idx})" title="صرف راتب المعلم">💵</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteGroupEntry(${idx})" title="حذف">🗑️</button>
+          </td>
         </tr>
       `;
     }).join('');
@@ -2516,7 +2569,7 @@
   }
 
   // =========================================================================
-  // بوابة ولي الأمر: مسح باركود QR المربع + الدخول وحفظ الجلسة
+  // بوابة ولي الأمر المعزولة: مسح باركود QR المربع + الدخول وحفظ الجلسة
   // =========================================================================
   function toggleParentQrScanner() {
     const el = document.getElementById('parentQrReader');
@@ -2535,7 +2588,6 @@
         if (parentQrScanner) parentQrScanner.stop().catch(() => {});
         el.style.display = 'none';
 
-        // استخراج كود الطالب سواء كان الباركود رابطاً كاملاً (?parent=1001) أو رقماً مباشراً (1001)
         let extractedCode = decodedText.trim();
         if (extractedCode.includes('parent=')) {
           try {
@@ -2562,7 +2614,7 @@
     document.getElementById('parentPortalResult').innerHTML = '';
     document.getElementById('parentStuCode').value = '';
     if (window.history.replaceState) {
-      window.history.replaceState({}, document.title, window.location.pathname);
+      window.history.replaceState({}, document.title, window.location.pathname + '?portal=parent');
     }
   }
 
@@ -2580,7 +2632,6 @@
         return;
       }
 
-      // حفظ تسجيل الدخول تلقائياً إذا كان الخيار مفعلاً
       if (document.getElementById('rememberParentChk')?.checked) {
         localStorage.setItem('marmara_saved_parent_code', code);
         document.getElementById('savedParentBanner').style.display = 'flex';
