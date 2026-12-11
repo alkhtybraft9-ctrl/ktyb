@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0F2942" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>مؤسسة مرمرة التعليمية | المنظومة الذكية المتكاملة v6.0</title>
+  <title>مؤسسة مرمرة التعليمية | المنظومة الذكية المتكاملة v7.0 Platinum</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -197,7 +197,7 @@
       z-index: 999; align-items: center; justify-content: center; padding: 15px;
     }
     .modal-box {
-      background: var(--white); border-radius: 16px; width: 100%; max-width: 820px;
+      background: var(--white); border-radius: 16px; width: 100%; max-width: 850px;
       max-height: 90vh; overflow-y: auto; padding: 25px; border-top: 6px solid var(--turquoise);
     }
 
@@ -220,13 +220,14 @@
 </head>
 <body>
 
-<!-- 1. شاشة البوابات المعزولة (كل فئة ترى شاشتها الخاصة فقط) -->
+<!-- 1. شاشة البوابات المعزولة -->
 <div id="loginScreen">
   <div class="login-card">
+    <img id="loginLogoImg" src="" alt="" style="max-height:64px; margin-bottom:8px; display:none; border-radius:8px;">
     <h1>مؤسسة مرمرة التعليمية</h1>
     <p>مارع - مقابل حديقة الخطيب | المنظومة الذكية المتكاملة</p>
 
-    <!-- أ. بوابة الإدارة والمعلمين (تظهر فقط في الرابط الرئيسي دون ?portal=parent أو ?portal=student) -->
+    <!-- أ. بوابة الإدارة والمعلمين -->
     <div id="adminTab" style="display:none; text-align:right;">
       <div style="text-align:center;"><span class="portal-badge-header">🔐 بوابة الإدارة والهيئة التدريسية</span></div>
       <div class="form-group"><label>اسم المستخدم</label><input type="text" id="loginUser" placeholder="اسم المستخدم..."></div>
@@ -235,7 +236,7 @@
       <p id="loginStatus" style="color:var(--navy); margin-top:12px; font-weight:700; font-size:13px; text-align:center;"></p>
     </div>
 
-    <!-- ب. بوابة ولي الأمر المعزولة (?portal=parent أو ?parent=كود_الطالب) -->
+    <!-- ب. بوابة ولي الأمر المعزولة -->
     <div id="parentTab" style="display:none; text-align:right;">
       <div style="text-align:center;"><span class="portal-badge-header">👨‍👩‍👦 بوابة متابعة ولي الأمر الذكية</span></div>
 
@@ -264,7 +265,7 @@
       <div id="parentPortalResult" style="margin-top:15px; max-height:420px; overflow-y:auto;"></div>
     </div>
 
-    <!-- ج. بوابة اختبارات الطلاب المعزولة (?portal=student) -->
+    <!-- ج. بوابة اختبارات الطلاب المعزولة -->
     <div id="studentQuizTab" style="display:none; text-align:right;">
       <div style="text-align:center;"><span class="portal-badge-header">📝 بوابة الاختبارات الإلكترونية للطلاب</span></div>
       <div class="form-group"><label>كود الطالب</label><input type="text" id="quizStuCode" placeholder="أدخل كودك الخاص..."></div>
@@ -279,19 +280,20 @@
 <div id="appScreen">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
+      <img id="sidebarLogoImg" src="" alt="" style="max-height:48px; margin-bottom:6px; display:none; border-radius:6px; background:#fff; padding:2px;">
       <h2>مؤسسة مرمرة التعليمية</h2>
       <span id="roleBadge">النظام الإداري الذكي</span>
     </div>
     <div class="nav-links">
       <button class="nav-btn active" data-admin-or-sup="1" onclick="showSection('dashboard', this)">📊 لوحة المعلومات والتحليلات</button>
-      <button class="nav-btn" data-admin-or-sup="1" onclick="showSection('attendance', this)">📷 الحضور الذكي بالباركود</button>
+      <button class="nav-btn" data-admin-or-sup="1" onclick="showSection('attendance', this)">📷 الحضور اليومي بالباركود</button>
       <button class="nav-btn" data-role="supervisor" onclick="showSection('students', this)">🎓 الطلاب والملف الشامل</button>
       <button class="nav-btn" data-role="supervisor" onclick="showSection('buses', this)">🚌 إدارة الباصات والنقل</button>
       <button class="nav-btn" data-role="supervisor" onclick="showSection('groups', this)">👨‍🏫 المعلمون والمجموعات</button>
       <button class="nav-btn" data-role="teacher_allowed" onclick="showSection('exams', this)">📝 الامتحانات ورصد الدرجات</button>
       <button class="nav-btn" data-role="accountant" onclick="showSection('finance', this)">💰 المالية والأقساط والمصاريف</button>
       <button class="nav-btn" data-admin-or-sup="1" onclick="showSection('whatsapp', this)">💬 مركز رسائل واتساب</button>
-      <button class="nav-btn" data-admin="1" onclick="showSection('audit', this)">🛡️ الرقابة والصلاحيات والروابط</button>
+      <button class="nav-btn" data-admin="1" onclick="showSection('audit', this)">🛡️ الرقابة والصلاحيات والهوية</button>
     </div>
     <div style="padding:15px; border-top:1px solid rgba(255,255,255,0.1);">
       <button class="btn btn-danger" style="width:100%;" onclick="logoutAdmin()">تسجيل خروج</button>
@@ -303,6 +305,7 @@
       <div style="display:flex; align-items:center; gap:10px;">
         <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
         <strong id="welcomeUser" style="color:var(--navy);">مرحباً بك</strong>
+        <span id="gradesLockIndicator" class="badge badge-success" style="display:none;">🔓 رصد الدرجات مفتوح</span>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <span id="queueBadge" class="badge badge-success">الطابور متزامن ✓</span>
@@ -351,22 +354,25 @@
       </div>
     </div>
 
-    <!-- القسم 2: الحضور الذكي بالباركود -->
+    <!-- القسم 2: الحضور الذكي بالباركود (تسجيل يومي موحد للمؤسسة) -->
     <div id="attendance" class="section">
       <div class="card">
         <div class="card-header">
-          <h3>📷 تسجيل الحضور الفوري بالباركود</h3>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <h3>📷 تسجيل الحضور اليومي الموحد بالباركود</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <select id="attClassFilter" onchange="renderTodayAttendance()"><option value="">-- جميع الصفوف --</option></select>
             <input type="date" id="attDate" onchange="renderTodayAttendance()">
+            <label style="display:flex; align-items:center; gap:5px; background:#FEF3C7; padding:5px 10px; border-radius:8px; font-size:12px; font-weight:700; color:#92400E; cursor:pointer;">
+              <input type="checkbox" id="officialHolidayChk" onchange="toggleHolidayMode()"> 🏖️ عطلة رسمية اليوم
+            </label>
             <button class="btn btn-navy btn-sm" onclick="toggleCameraScanner()">📸 كاميرا الموبايل</button>
             <button class="btn btn-outline btn-sm" onclick="printDailyAbsenceSheet()">🖨️ طباعة ورقة الغياب</button>
-            <button class="btn btn-danger btn-sm" onclick="closeSessionAndMarkAbsent()">🔒 إغلاق الحصة وتغييب الباقين</button>
+            <button class="btn btn-danger btn-sm" id="closeSessionBtn" onclick="closeSessionAndMarkAbsent()">🔒 إغلاق الدوام وتغييب الباقين</button>
           </div>
         </div>
         <div id="qrReader" style="max-width:350px; margin:0 auto 15px; display:none;"></div>
         <div class="scan-box">
-          <p style="margin:0 0 10px; font-weight:700; color:var(--navy);">مرر بطاقة الطالب على القارئ (استجابة فورية 0.01 ثانية حتى بدون إنترنت)</p>
+          <p style="margin:0 0 10px; font-weight:700; color:var(--navy);">مرر بطاقة الطالب عند الدخول (يُسجّل حضوره اليومي لكافة حصصه الـ 4 أو 5 تلقائياً)</p>
           <input type="text" id="barcodeInput" class="scan-input" placeholder="كود الطالب..." autofocus onkeyup="if(event.key==='Enter') processBarcodeScan()">
           <div id="studentLiveCard" class="student-live-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -378,12 +384,12 @@
             </div>
             <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;">
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-              <div><strong>الحصة السابقة:</strong> <span id="livePrevAtt"></span></div>
+              <div><strong>اليوم السابق:</strong> <span id="livePrevAtt"></span></div>
               <div><strong>خط الباص:</strong> <span id="liveBusLine"></span></div>
               <div><strong>آخر ملاحظة:</strong> <span id="livePrevNote" style="color:var(--danger); font-weight:700;"></span></div>
             </div>
             <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-              <input type="text" id="newStudentNote" placeholder="سجل ملاحظة جديدة للحصة القادمة..." style="flex:1;">
+              <input type="text" id="newStudentNote" placeholder="سجل ملاحظة إدارية..." style="flex:1;">
               <button class="btn btn-primary btn-sm" onclick="saveLiveNote()">حفظ الملاحظة</button>
               <button class="btn btn-gold btn-sm" data-finance="1" onclick="quickPayFromScan()">تسديد دفعة قسط</button>
             </div>
@@ -391,7 +397,7 @@
         </div>
 
         <div class="filter-bar">
-          <strong>سجل الحضور والغياب (<span id="todayAttCount">0</span>):</strong>
+          <strong>سجل الحضور والغياب اليومي (<span id="todayAttCount">0</span>):</strong>
           <select id="attStatusFilter" onchange="renderTodayAttendance()">
             <option value="">كل الحالات (حاضر + غائب)</option>
             <option value="حاضر">الحضور فقط</option>
@@ -402,7 +408,7 @@
 
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>الوقت</th><th>الكود</th><th>اسم الطالب</th><th>الصف</th><th>الحالة</th><th>ملاحظة</th><th>واتساب</th></tr></thead>
+            <thead><tr><th>وقت الدخول</th><th>الكود</th><th>اسم الطالب</th><th>الصف</th><th>الحالة</th><th>ملاحظة</th><th>واتساب</th></tr></thead>
             <tbody id="todayAttTable"></tbody>
           </table>
         </div>
@@ -434,7 +440,7 @@
           <div class="form-group"><label>اسم الطالب الكامل *</label><input type="text" id="stuName" placeholder="الاسم الثلاثي"></div>
           <div class="form-group"><label>الصف والشعبة *</label><input type="text" id="stuClass" placeholder="بكالوريا علمي - أ"></div>
           <div class="form-group">
-            <label>المجموعة الدراسية</label>
+            <label>المجموعة / الشعبة الدراسية (واحدة)</label>
             <select id="stuGroupSelect">
               <option value="">-- اختر المجموعة (اختياري) --</option>
             </select>
@@ -508,7 +514,7 @@
     <div id="groups" class="section">
       <div class="card">
         <div class="card-header">
-          <h3>👨‍🏫 إدارة المعلمين والمجموعات (إضافة عدة معلمين للمجموعة الواحدة)</h3>
+          <h3>👨‍🏫 إدارة المعلمين والمجموعات (إضافة أكثر من 7 معلمين للمجموعة الواحدة)</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-outline btn-sm" onclick="downloadExcelTemplate('groups')">📄 نموذج Excel</button>
             <label class="btn btn-gold btn-sm" style="cursor:pointer;">
@@ -520,11 +526,12 @@
         <div class="form-grid">
           <div class="form-group"><label>كود / رقم المجموعة *</label><input type="text" id="grpCode" placeholder="مثلاً: 100 أو G-01"></div>
           <div class="form-group"><label>الصف والشعبة *</label><input type="text" id="grpClass" placeholder="مثلاً: بكالوريا علمي"></div>
+          <div class="form-group"><label>سعة المقاعد القصوى</label><input type="number" id="grpCapacity" value="25" min="1"></div>
           <div class="form-group">
             <label>عدد المعلمين في هذه المجموعة</label>
             <div style="display:flex; gap:6px;">
-              <input type="number" id="grpTeacherCount" value="1" min="1" max="20" style="width:90px; font-weight:bold;">
-              <button type="button" class="btn btn-gold btn-sm" onclick="generateTeacherInputs()">توليد خانات المعلمين</button>
+              <input type="number" id="grpTeacherCount" value="1" min="1" max="20" style="width:80px; font-weight:bold;">
+              <button type="button" class="btn btn-gold btn-sm" onclick="generateTeacherInputs()">توليد الخانات</button>
               <button type="button" class="btn btn-navy btn-sm" onclick="addSingleTeacherRow()">➕ إضافة معلم</button>
             </div>
           </div>
@@ -540,12 +547,13 @@
           <h3>سجل المجموعات والمعلمين المرتبطين</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <select id="grpCodeFilter" onchange="renderGroupsTable()"><option value="">كل المجموعات</option></select>
+            <button class="btn btn-navy btn-sm" onclick="printGroupComprehensiveReport()">📊 طباعة التقرير الشامل للمجموعة</button>
             <input type="text" id="grpSearch" placeholder="🔍 بحث باسم المعلم أو المادة..." onkeyup="renderGroupsTable()">
           </div>
         </div>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>كود المجموعة</th><th>الصف</th><th>اسم المعلم</th><th>المادة</th><th>الأيام</th><th>الساعة</th><th>الراتب</th><th>إجراءات</th></tr></thead>
+            <thead><tr><th>المجموعة</th><th>المقاعد</th><th>الصف</th><th>اسم المعلم</th><th>المادة</th><th>الأيام والساعة</th><th>الراتب</th><th>إجراءات</th></tr></thead>
             <tbody id="groupsTableBody"></tbody>
           </table>
         </div>
@@ -554,22 +562,26 @@
 
     <!-- القسم 6: الامتحانات والشهادات -->
     <div id="exams" class="section">
+      <div id="gradesLockedAlert" style="display:none; background:#FEE2E2; color:#991B1B; padding:12px 16px; border-radius:10px; border:1px solid #F87171; font-weight:800; margin-bottom:15px;">
+        🔒 تنبيه: قام المدير العام بقفل رصد وتعديل الدرجات حالياً بعد اعتماد الشهادات.
+      </div>
+
       <div class="card" id="teacherQuickGroupCard" style="display:none; border-right:5px solid var(--gold);">
         <div class="card-header">
           <h3>👨‍🏫 مجموعاتي وطلابي المسجلون</h3>
           <select id="teacherGroupSelect" onchange="loadTeacherGroupStudents()"></select>
         </div>
-        <p style="font-size:13px; color:var(--muted); margin:0 0 10px;">اختر مجموعتك لتعبئة قائمة الطلاب تلقائياً ورصد درجاتهم بضغطة واحدة:</p>
+        <p style="font-size:13px; color:var(--muted); margin:0 0 10px;">اختر مجموعتك لتعبئة قائمة الطلاب تلقائياً ورصد درجات مادتك بضغطة واحدة:</p>
         <div style="overflow-x:auto;">
           <table>
             <thead><tr><th>كود الطالب</th><th>اسم الطالب</th><th>الصف</th><th>المجموعة</th><th>الدرجة</th></tr></thead>
             <tbody id="teacherBulkGradesBody"></tbody>
           </table>
         </div>
-        <button class="btn btn-primary" style="margin-top:12px;" onclick="submitTeacherBulkGrades()">☁️ حفظ درجات المجموعة بالكامل</button>
+        <button class="btn btn-primary" id="teacherBulkSaveBtn" style="margin-top:12px;" onclick="submitTeacherBulkGrades()">☁️ حفظ درجات المجموعة بالكامل</button>
       </div>
 
-      <div class="card">
+      <div class="card" id="manualGradeEntryCard">
         <div class="card-header">
           <h3>📝 رصد درجات امتحان سريع</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -596,6 +608,22 @@
           <thead><tr><th>الكود</th><th>الطالب</th><th>الدرجة</th><th>العظمى</th><th>التقييم</th><th>واتساب</th></tr></thead>
           <tbody id="tempGradesBody"></tbody>
         </table>
+      </div>
+
+      <!-- سجل الدرجات المرصودة مع إمكانية الحذف -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📋 سجل الدرجات المرصودة</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="examLogSearch" placeholder="🔍 بحث بالطالب أو المادة أو الامتحان..." onkeyup="renderSavedExamsTable()">
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>الامتحان</th><th>المادة</th><th>الكود</th><th>الطالب</th><th>الدرجة</th><th>التقييم</th><th>التاريخ</th><th>حذف</th></tr></thead>
+            <tbody id="savedExamsBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="card" data-role="supervisor">
@@ -676,7 +704,7 @@
 
       <div class="card">
         <div class="card-header">
-          <h3>📑 سجل المقبوضات والمصاريف</h3>
+          <h3>📑 سجل المقبوضات والمصاريف (مع إمكانية الحذف والطباعة)</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <select id="finRecordType" onchange="renderFinanceHistory()">
               <option value="payments">سجل مقبوضات الأقساط</option>
@@ -697,10 +725,10 @@
     <!-- القسم 8: مركز رسائل واتساب -->
     <div id="whatsapp" class="section">
       <div class="card">
-        <div class="card-header"><h3>💬 إرسال إشعارات وتذكيرات عبر واتساب</h3></div>
+        <div class="card-header"><h3>💬 إرسال إشعارات وتذكيرات عبر واتساب (شام كاش + الغياب)</h3></div>
         <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap; align-items:center;">
           <button class="btn btn-danger" onclick="loadWhatsappList('absent')">قائمة غياب اليوم</button>
-          <button class="btn btn-gold" data-finance="1" onclick="loadWhatsappList('due')">قائمة الذمم المالية المستحقة</button>
+          <button class="btn btn-gold" data-finance="1" onclick="loadWhatsappList('due')">قائمة الذمم المالية (مع تفاصيل شام كاش)</button>
           <input type="text" id="waSearch" placeholder="🔍 بحث باسم الطالب..." onkeyup="filterWhatsappTable()" style="flex:1; min-width:200px;">
         </div>
         <table>
@@ -710,21 +738,37 @@
       </div>
     </div>
 
-    <!-- القسم 9: الرقابة والصلاحيات وروابط البوابات المعزولة -->
+    <!-- القسم 9: الرقابة والصلاحيات والهوية البصرية -->
     <div id="audit" class="section">
-      <!-- بطاقة روابط البوابات المعزولة للمشاركة السريعة -->
-      <div class="card" style="border-right: 5px solid var(--gold);">
+      <!-- إعدادات الهوية البصرية والشعار وقفل الدرجات -->
+      <div class="card" style="border-right: 5px solid var(--turquoise);">
         <div class="card-header">
-          <h3>🔗 روابط البوابات المعزولة (للمشاركة مع أولياء الأمور والطلاب)</h3>
+          <h3>🎨 إعدادات الهوية البصرية، الشعار، وقفل الدرجات</h3>
+          <button class="btn btn-danger btn-sm" id="toggleGradesLockBtn" onclick="toggleGradesLock()">🔒 قفل رصد الدرجات</button>
         </div>
-        <p style="font-size:13px; color:var(--muted); margin-top:0;">هذه الروابط تفتح بوابة ولي الأمر أو الطالب فقط دون إظهار أزرار دخول الإدارة أو المعلمين:</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>رابط صورة شعار مؤسسة مرمرة التعليمية (URL)</label>
+            <input type="text" id="cfgLogoUrl" placeholder="https://.../logo.png">
+          </div>
+          <div class="form-group">
+            <label>رابط صورة توقيع المدير (أ. عبدالقادر الخطيب)</label>
+            <input type="text" id="cfgSignUrl" placeholder="https://.../signature.png">
+          </div>
+          <div class="form-group">
+            <label>رقم/حساب شام كاش للتحويل المالي</label>
+            <input type="text" id="cfgShamCash" placeholder="أ. عبدالقادر الخطيب">
+          </div>
+        </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="copyIsolatedPortalLink('parent')">📋 نسخ رابط بوابة ولي الأمر</button>
+          <button class="btn btn-primary" onclick="saveBrandingSettings()">💾 حفظ إعدادات الشعار والتوقيع</button>
+          <button class="btn btn-outline" onclick="copyIsolatedPortalLink('parent')">📋 نسخ رابط بوابة ولي الأمر</button>
           <button class="btn btn-gold" onclick="copyIsolatedPortalLink('student')">📋 نسخ رابط اختبارات الطلاب</button>
           <button class="btn btn-navy" onclick="exportFullBackupExcel()">📥 تحميل نسخة احتياطية كاملة (Excel)</button>
         </div>
       </div>
 
+      <!-- إدارة حسابات المعلمين والموظفين -->
       <div class="card">
         <div class="card-header"><h3>👥 إدارة حسابات وصلاحيات المعلمين والموظفين</h3></div>
         <div class="form-grid">
@@ -734,7 +778,7 @@
           <div class="form-group">
             <label>الصلاحية *</label>
             <select id="usrRole">
-              <option value="معلم">معلم (رصد درجات طلابه فقط)</option>
+              <option value="معلم">معلم (رصد درجات طلاب مجموعته)</option>
               <option value="مشرف دوام">مشرف دوام</option>
               <option value="محاسب">محاسب</option>
               <option value="مدير عام">مدير عام</option>
@@ -743,11 +787,19 @@
           <div class="form-group"><label>المادة أو كود المجموعة (للمعلم)</label><input type="text" id="usrSubjectOrGroup" placeholder="مثلاً: الرياضيات أو 100"></div>
         </div>
         <button class="btn btn-navy" onclick="saveSystemUser()">💾 حفظ / تحديث الحساب</button>
+
+        <div style="overflow-x:auto; margin-top:15px;">
+          <table>
+            <thead><tr><th>اسم المستخدم</th><th>الاسم الكامل</th><th>الصلاحية</th><th>المادة / المجموعة</th><th>حذف</th></tr></thead>
+            <tbody id="systemUsersTableBody"></tbody>
+          </table>
+        </div>
       </div>
 
+      <!-- سجل الرقابة السري -->
       <div class="card">
         <div class="card-header">
-          <h3>🛡️ سجل الرقابة السري (آخر 50 حركة في النظام)</h3>
+          <h3>🛡️ سجل الرقابة السري (آخر 60 حركة في النظام)</h3>
           <input type="text" id="auditSearch" placeholder="🔍 بحث في سجل الرقابة..." onkeyup="renderAuditTable()">
         </div>
         <div style="overflow-x:auto;">
@@ -783,9 +835,11 @@
     exams: JSON.parse(localStorage.getItem('marmara_exams') || '[]'),
     finance: JSON.parse(localStorage.getItem('marmara_finance') || '[]'),
     expenses: JSON.parse(localStorage.getItem('marmara_expenses') || '[]'),
+    users: JSON.parse(localStorage.getItem('marmara_users') || '[]'),
     audit: []
   };
 
+  let BRANDING = JSON.parse(localStorage.getItem('marmara_branding') || '{"logoUrl":"","signUrl":"","shamCash":"أ. عبدالقادر الخطيب","gradesLocked":false}');
   let syncQueue = JSON.parse(localStorage.getItem('marmara_sync_queue') || '[]');
   let currentUser = { fullName: 'الإدارة', role: 'مدير عام', subjectOrGroup: '' };
   let lastScannedStudent = null;
@@ -801,17 +855,59 @@
   document.getElementById('examDate').value = todayISO;
 
   generateTeacherInputs();
+  applyBrandingUI();
 
-  // =========================================================================
-  // التوجيه المعزول للبوابات (عزل تام لبوابة ولي الأمر والطالب عن الإدارة)
-  // =========================================================================
+  function applyBrandingUI() {
+    if (BRANDING.logoUrl) {
+      const l1 = document.getElementById('loginLogoImg');
+      const l2 = document.getElementById('sidebarLogoImg');
+      if (l1) { l1.src = BRANDING.logoUrl; l1.style.display = 'inline-block'; }
+      if (l2) { l2.src = BRANDING.logoUrl; l2.style.display = 'inline-block'; }
+    }
+    if (document.getElementById('cfgLogoUrl')) document.getElementById('cfgLogoUrl').value = BRANDING.logoUrl || '';
+    if (document.getElementById('cfgSignUrl')) document.getElementById('cfgSignUrl').value = BRANDING.signUrl || '';
+    if (document.getElementById('cfgShamCash')) document.getElementById('cfgShamCash').value = BRANDING.shamCash || 'أ. عبدالقادر الخطيب';
+
+    const lockBtn = document.getElementById('toggleGradesLockBtn');
+    const lockAlert = document.getElementById('gradesLockedAlert');
+    const lockInd = document.getElementById('gradesLockIndicator');
+    if (lockBtn) {
+      lockBtn.textContent = BRANDING.gradesLocked ? '🔓 فتح رصد الدرجات' : '🔒 قفل رصد الدرجات';
+      lockBtn.className = BRANDING.gradesLocked ? 'btn btn-primary btn-sm' : 'btn btn-danger btn-sm';
+    }
+    if (lockInd) {
+      lockInd.style.display = 'inline-block';
+      lockInd.textContent = BRANDING.gradesLocked ? '🔒 الدرجات مقفلة' : '🔓 الدرجات مفتوحة';
+      lockInd.className = BRANDING.gradesLocked ? 'badge badge-danger' : 'badge badge-success';
+    }
+    if (lockAlert) {
+      lockAlert.style.display = (BRANDING.gradesLocked && currentUser.role !== 'مدير عام') ? 'block' : 'none';
+    }
+  }
+
+  function saveBrandingSettings() {
+    BRANDING.logoUrl = document.getElementById('cfgLogoUrl').value.trim();
+    BRANDING.signUrl = document.getElementById('cfgSignUrl').value.trim();
+    BRANDING.shamCash = document.getElementById('cfgShamCash').value.trim() || 'أ. عبدالقادر الخطيب';
+    localStorage.setItem('marmara_branding', JSON.stringify(BRANDING));
+    applyBrandingUI();
+    alert("✅ تم حفظ إعدادات الشعار والتوقيع ورقم شام كاش!");
+  }
+
+  function toggleGradesLock() {
+    BRANDING.gradesLocked = !BRANDING.gradesLocked;
+    localStorage.setItem('marmara_branding', JSON.stringify(BRANDING));
+    applyBrandingUI();
+    alert(BRANDING.gradesLocked ? "🔒 تم قفل رصد وتعديل الدرجات عن المعلمين." : "🔓 تم فتح رصد الدرجات.");
+  }
+
+  // التوجيه المعزول للبوابات
   window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const portalMode = params.get('portal');
     const qrParentCode = params.get('parent');
     const savedParentCode = localStorage.getItem('marmara_saved_parent_code');
 
-    // 1. إذا فتح الرابط عبر باركود بطاقة ولي الأمر (?parent=1001) أو رابط بوابة ولي الأمر (?portal=parent)
     if (qrParentCode || portalMode === 'parent') {
       document.getElementById('parentTab').style.display = 'block';
       const codeToLoad = qrParentCode || savedParentCode;
@@ -823,13 +919,11 @@
       return;
     }
 
-    // 2. إذا فتح رابط اختبارات الطلاب (?portal=student)
     if (portalMode === 'student') {
       document.getElementById('studentQuizTab').style.display = 'block';
       return;
     }
 
-    // 3. إذا كان ولي الأمر قد حفظ تسجيل دخوله مسبقاً على جواله وفتح الرابط العادي
     if (savedParentCode && !sessionStorage.getItem('marmara_admin_session')) {
       document.getElementById('parentTab').style.display = 'block';
       document.getElementById('parentStuCode').value = savedParentCode;
@@ -837,7 +931,6 @@
       return;
     }
 
-    // 4. الوضع الافتراضي: عرض شاشة دخول الإدارة والمعلمين فقط
     document.getElementById('adminTab').style.display = 'block';
     const savedAdmin = sessionStorage.getItem('marmara_admin_session');
     if (savedAdmin) {
@@ -854,9 +947,7 @@
     const url = `${base}?portal=${type}`;
     navigator.clipboard.writeText(url).then(() => {
       alert(`✅ تم نسخ رابط ${type === 'parent' ? 'بوابة ولي الأمر' : 'اختبارات الطلاب'} المعزول:\n${url}`);
-    }).catch(() => {
-      prompt("انسخ الرابط التالي:", url);
-    });
+    }).catch(() => prompt("انسخ الرابط التالي:", url));
   }
 
   function playBeep(success = true) {
@@ -875,6 +966,7 @@
     const username = document.getElementById('loginUser').value.trim();
     const password = document.getElementById('loginPass').value.trim();
     const statusEl = document.getElementById('loginStatus');
+    if (!username || !password) return;
     statusEl.style.color = "var(--navy)";
     statusEl.textContent = "جاري التحقق من الصلاحيات...";
 
@@ -894,13 +986,8 @@
         statusEl.textContent = "❌ " + (data.message || "بيانات الدخول غير صحيحة");
       }
     } catch (e) {
-      if (username === 'admin' && password === '1234') {
-        currentUser = { fullName: 'أ. عبدالقادر الخطيب (وضع أوفلاين)', role: 'مدير عام', subjectOrGroup: '' };
-        sessionStorage.setItem('marmara_admin_session', JSON.stringify(currentUser));
-        enterApp();
-      } else {
-        statusEl.textContent = "⚠️ تعذر الاتصال بالإنترنت للتحقق.";
-      }
+      statusEl.style.color = "var(--danger)";
+      statusEl.textContent = "⚠️ تعذر الاتصال بالخادم للتحقق من كلمة المرور. تأكد من توفر الإنترنت.";
     }
   }
 
@@ -928,6 +1015,7 @@
       setupTeacherWorkspace();
     }
 
+    applyBrandingUI();
     refreshUI();
     if (currentUser.role !== 'معلم') setNextStudentCode();
   }
@@ -979,6 +1067,9 @@
   }
 
   function submitTeacherBulkGrades() {
+    if (BRANDING.gradesLocked && currentUser.role !== 'مدير عام') {
+      return alert("🔒 رصد الدرجات مقفل حالياً من قبل المدير العام.");
+    }
     const examName = document.getElementById('examName').value.trim() || 'مذاكرة';
     const subject = document.getElementById('examSubject').value.trim() || currentUser.subjectOrGroup || 'عام';
     const maxScore = Number(document.getElementById('examMax').value || 100);
@@ -1011,6 +1102,7 @@
     enqueueAction('addExamGrades', batch);
     flushSyncQueue(true);
     inputs.forEach(inp => inp.value = '');
+    renderSavedExamsTable();
     alert(`✅ تم رصد وحفظ (${batch.length}) درجة باسم المعلم ${currentUser.fullName}!`);
   }
 
@@ -1074,6 +1166,7 @@
         DB.exams = data.exams || [];
         DB.finance = data.finance || [];
         DB.expenses = data.expenses || [];
+        DB.users = data.users || [];
         DB.audit = data.audit || [];
         saveLocal();
         refreshUI();
@@ -1090,6 +1183,7 @@
     localStorage.setItem('marmara_exams', JSON.stringify(DB.exams));
     localStorage.setItem('marmara_finance', JSON.stringify(DB.finance));
     localStorage.setItem('marmara_expenses', JSON.stringify(DB.expenses));
+    localStorage.setItem('marmara_users', JSON.stringify(DB.users));
   }
 
   function refreshUI() {
@@ -1128,7 +1222,9 @@
     renderBusManifest();
     renderGroupsTable();
     renderTodayAttendance();
+    renderSavedExamsTable();
     renderFinanceHistory();
+    renderSystemUsersTable();
     renderAuditTable();
     updateQueueBadge();
   }
@@ -1144,7 +1240,7 @@
       const code = String(g['كود_المجموعة'] || '').trim();
       if (!code) return;
       if (!groupMap[code]) {
-        groupMap[code] = { className: g['الصف_والشعبة'] || '', teachers: [] };
+        groupMap[code] = { className: g['الصف_والشعبة'] || '', capacity: Number(g['السعة_القصوى'] || 25), teachers: [] };
       }
       if (g['اسم_المعلم']) {
         groupMap[code].teachers.push(`${g['اسم_المعلم']} (${g['المادة'] || ''})`);
@@ -1154,8 +1250,8 @@
     const codes = Object.keys(groupMap);
     const options = codes.map(code => {
       const info = groupMap[code];
-      const teachersSummary = info.teachers.slice(0, 3).join('، ') + (info.teachers.length > 3 ? '...' : '');
-      return `<option value="${code}">مجموعة ${code} - ${info.className} [${teachersSummary}]</option>`;
+      const enrolled = DB.students.filter(s => String(s['كود_المجموعة']) === code).length;
+      return `<option value="${code}">مجموعة ${code} - ${info.className} [${enrolled}/${info.capacity} طالب]</option>`;
     }).join('');
 
     if (sel) {
@@ -1253,9 +1349,17 @@
         <td><span class="badge ${s['حالة_الطالب'] === 'منقطع' ? 'badge-danger' : 'badge-warning'}">${s['حالة_الطالب'] || 'منتظم'}</span></td>
         <td style="color:var(--danger); font-weight:700;">${s['المتبقي'] || 0} $</td>
         <td>${s['تاريخ_الاستحقاق'] || '-'}</td>
-        <td><a class="btn btn-whatsapp btn-sm" target="_blank" href="https://wa.me/${cleanPhone(s['رقم_ولي_الأمر'])}?text=${encodeURIComponent('السلام عليكم ولي أمر الطالب ' + s['اسم_الطالب'] + '، نود المتابعة معكم من إدارة مؤسسة مرمرة التعليمية.')}">واتساب</a></td>
+        <td><a class="btn btn-whatsapp btn-sm" target="_blank" href="https://wa.me/${cleanPhone(s['رقم_ولي_الأمر'])}?text=${encodeURIComponent(buildShamCashMsg(s))}">واتساب</a></td>
       </tr>
     `).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد تنبيهات حالياً</td></tr>';
+  }
+
+  function buildShamCashMsg(s) {
+    const due = Number(s['المتبقي'] || 0);
+    if (due > 0) {
+      return `السلام عليكم ولي أمر الطالب ${s['اسم_الطالب']}، نذكركم بوجود قسط مستحق بقيمة (${due}$). يمكنكم التسديد في إدارة مؤسسة مرمرة التعليمية أو التحويل عبر شام كاش باسم (${BRANDING.shamCash}).`;
+    }
+    return `السلام عليكم ولي أمر الطالب ${s['اسم_الطالب']}، نود المتابعة معكم من إدارة مؤسسة مرمرة التعليمية.`;
   }
 
   function saveStudent() {
@@ -1289,6 +1393,18 @@
     );
     if (duplicateName) {
       return alert(`❌ تنبيه منع التكرار: الطالب "${name}" مسجل مسبقاً في نفس الصف (${className}) بالكود (${duplicateName['كود_الطالب']})!`);
+    }
+
+    // تنبيه سعة المقاعد في المجموعة المختارة
+    if (groupCode) {
+      const grpInfo = DB.groups.find(g => String(g['كود_المجموعة']) === groupCode);
+      const cap = grpInfo ? Number(grpInfo['السعة_القصوى'] || 25) : 25;
+      const currentCount = DB.students.filter(s => String(s['كود_المجموعة']) === groupCode && String(s['كود_الطالب']) !== code).length;
+      if (currentCount >= cap) {
+        if (!confirm(`⚠️ تنبيه: المجموعة (${groupCode}) وصلت للسعة القصوى (${currentCount}/${cap} طالب). هل تريد إضافة الطالب رغم امتلاء القاعة؟`)) {
+          return;
+        }
+      }
     }
 
     if (phone) {
@@ -1334,8 +1450,8 @@
       fileName = "نموذج_استيراد_الطلاب_مرمرة.xlsx";
     } else if (type === 'groups') {
       sampleRows = [{
-        "كود_المجموعة": "100", "الصف_والشعبة": "بكالوريا علمي", "اسم_المعلم": "أ. محمد العلي",
-        "المادة": "الرياضيات", "أيام_الدوام": "سبت - اثنين - أربعاء", "الساعة": "10:00",
+        "كود_المجموعة": "100", "الصف_والشعبة": "بكالوريا علمي", "السعة_القصوى": 25, "اسم_المعلم": "أ. محمد العلي",
+        "المادة": "الرياضيات", "أيام_الدوام": "كامل الأسبوع", "الساعة": "10:00",
         "نظام_الراتب": "شهري", "قيمة_الراتب_أو_الحصة": 200
       }];
       fileName = "نموذج_المعلمين_والمجموعات_مرمرة.xlsx";
@@ -1424,6 +1540,7 @@
       for (const r of rows) {
         const code = String(r['كود_المجموعة'] || r['المجموعة'] || '').trim();
         const className = String(r['الصف_والشعبة'] || r['الصف'] || '').trim();
+        const capacity = Number(r['السعة_القصوى'] || 25);
         const teacher = String(r['اسم_المعلم'] || r['المعلم'] || '').trim();
         const subject = String(r['المادة'] || '').trim();
         const days = String(r['أيام_الدوام'] || r['الأيام'] || '').trim();
@@ -1436,12 +1553,12 @@
         const dup = DB.groups.some(g => String(g['كود_المجموعة']) === code && String(g['اسم_المعلم']) === teacher && String(g['المادة']) === subject);
         if (dup) { skipped++; continue; }
 
-        const item = { code, teacher, subject, className, days, time, salaryType, salaryAmount };
+        const item = { code, teacher, subject, className, days, time, salaryType, salaryAmount, capacity };
         batch.push(item);
         DB.groups.push({
           'كود_المجموعة': code, 'اسم_المعلم': teacher, 'المادة': subject,
           'الصف_والشعبة': className, 'أيام_الدوام': days, 'الساعة': time,
-          'نظام_الراتب': salaryType, 'قيمة_الراتب_أو_الحصة': salaryAmount
+          'نظام_الراتب': salaryType, 'قيمة_الراتب_أو_الحصة': salaryAmount, 'السعة_القصوى': capacity
         });
       }
 
@@ -1458,6 +1575,10 @@
   }
 
   function importGradesExcel(e) {
+    if (BRANDING.gradesLocked && currentUser.role !== 'مدير عام') {
+      e.target.value = '';
+      return alert("🔒 رصد الدرجات مقفل حالياً من قبل المدير العام.");
+    }
     const file = e.target.files[0];
     if (!file) return;
     const examName = document.getElementById('examName').value.trim() || 'اختبار مستورد';
@@ -1553,8 +1674,9 @@
         const amount = Number(r['المبلغ'] || 0);
         if (!desc || amount <= 0) continue;
 
-        DB.expenses.unshift({ 'التاريخ': todayISO, 'النوع': type, 'البيان_والتفاصيل': desc, 'المبلغ': amount, 'المستفيد': beneficiary });
-        enqueueAction('addExpense', { date: todayISO, type, desc, beneficiary, amount });
+        const vId = "EXP-" + Math.floor(100000 + Math.random() * 900000);
+        DB.expenses.unshift({ 'رقم_السند': vId, 'التاريخ': todayISO, 'النوع': type, 'البيان_والتفاصيل': desc, 'المبلغ': amount, 'المستفيد': beneficiary });
+        enqueueAction('addExpense', { voucherId: vId, date: todayISO, type, desc, beneficiary, amount });
         count++;
       }
       saveLocal();
@@ -1643,7 +1765,9 @@
       <div style="display:flex; gap:8px; margin-bottom:15px; flex-wrap:wrap;">
         <button class="btn btn-gold btn-sm" onclick="editStudentFromModal('${s['كود_الطالب']}')">✏️ تعديل البيانات</button>
         <button class="btn btn-navy btn-sm" onclick="printBatchCardsA4('${s['كود_الطالب']}')">🪪 طباعة بطاقتي الطالب وولي الأمر</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s['كود_الطالب']}')">🗑️ حذف الطالب نهائياً</button>
+        <button class="btn btn-outline btn-sm" onclick="printStudentFinancialStatement('${s['كود_الطالب']}')">🧾 طباعة كشف حساب مالي</button>
+        <a class="btn btn-whatsapp btn-sm" target="_blank" href="https://wa.me/${cleanPhone(s['رقم_ولي_الأمر'])}?text=${encodeURIComponent(buildShamCashMsg(s))}">💬 تذكير شام كاش</a>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s['كود_الطالب']}')">🗑️ حذف الطالب</button>
       </div>
 
       ${grpTeachers.length ? `
@@ -1673,6 +1797,42 @@
       </table>
     `;
     document.getElementById('studentModal').style.display = 'flex';
+  }
+
+  function printStudentFinancialStatement(code) {
+    const s = DB.students.find(st => String(st['كود_الطالب']) === String(code));
+    if (!s) return;
+    const pays = DB.finance.filter(f => String(f['كود_الطالب']) === String(code));
+    const win = window.open('', '_blank');
+    win.document.write(`
+      <html dir="rtl"><head><title>كشف حساب مالي - ${s['اسم_الطالب']}</title>
+      <style>
+        body { font-family: Tahoma, sans-serif; padding: 20px; }
+        .hdr { text-align: center; border-bottom: 2px solid #0F2942; padding-bottom: 10px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 1px solid #0F2942; padding: 8px; text-align: right; font-size: 13px; }
+        th { background: #0F2942; color: #fff; }
+      </style></head><body>
+      <div class="hdr">
+        ${BRANDING.logoUrl ? `<img src="${BRANDING.logoUrl}" style="max-height:55px; margin-bottom:5px;"><br>` : ''}
+        <h2 style="margin:0; color:#0F2942;">مؤسسة مرمرة التعليمية</h2>
+        <p style="margin:4px 0; color:#00A896; font-weight:bold;">كشف حساب مالي تفصيلي للطالب | التاريخ: ${todayISO}</p>
+      </div>
+      <p><strong>اسم الطالب:</strong> ${s['اسم_الطالب']} (${s['كود_الطالب']}) | <strong>الصف:</strong> ${s['الصف_والشعبة']}</p>
+      <p><strong>القسط الأساسي:</strong> ${s['إجمالي_القسط']}$ | <strong>الخصم:</strong> ${s['الخصم'] || 0}$ | <strong>رسوم النقل:</strong> ${s['رسوم_النقل'] || 0}$ | <strong>الصافي المطلوب:</strong> ${s['الصافي_المطلوب'] || s['إجمالي_القسط']}$</p>
+      <table>
+        <thead><tr><th>رقم الإيصال</th><th>التاريخ</th><th>المبلغ المدفوع</th><th>المتبقي بعد الدفع</th><th>طريقة الدفع</th></tr></thead>
+        <tbody>
+          ${pays.map(p => `<tr><td>${p['رقم_الإيصال']}</td><td>${p['التاريخ']}</td><td><strong>${p['المبلغ_المدفوع']} $</strong></td><td>${p['المتبقي_بعد_الدفع']} $</td><td>${p['طريقة_الدفع']}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد دفعات مسجلة</td></tr>'}
+        </tbody>
+      </table>
+      <p style="font-size:15px;"><strong>إجمالي المدفوع:</strong> ${s['المدفوع']}$ | <strong style="color:#DC2626;">الرصيد المتبقي: ${s['المتبقي']}$</strong></p>
+      <div style="margin-top:30px; display:flex; justify-content:space-between; font-weight:bold;">
+        <span>المحاسبة المالية</span>
+        <span>مدير المؤسسة: أ. عبدالقادر الخطيب ${BRANDING.signUrl ? `<br><img src="${BRANDING.signUrl}" style="max-height:45px;">` : ''}</span>
+      </div>
+      <script>window.print();<\/script></body></html>
+    `);
   }
 
   function closeStudentModal() { document.getElementById('studentModal').style.display = 'none'; }
@@ -1746,9 +1906,7 @@
     `);
   }
 
-  // =========================================================================
-  // تصميم البطاقة الاحترافي القياسي CR80 (85.6mm × 54mm)
-  // =========================================================================
+  // تصميم البطاقة الاحترافي القياسي CR80 (85.6mm × 54mm) مع دعم الشعار
   function printBatchCardsA4(singleCode = null) {
     let list = singleCode
       ? DB.students.filter(s => String(s['كود_الطالب']) === String(singleCode))
@@ -1757,16 +1915,21 @@
     if (!list.length) return alert("لا يوجد طلاب للطباعة!");
 
     const baseAppUrl = window.location.origin + window.location.pathname;
+    const logoHTML = BRANDING.logoUrl
+      ? `<img src="${BRANDING.logoUrl}" class="logo-img">`
+      : `<div class="logo-circle">م</div>`;
+    const parentLogoHTML = BRANDING.logoUrl
+      ? `<img src="${BRANDING.logoUrl}" class="logo-img">`
+      : `<div class="logo-circle gold-circle">م</div>`;
 
     const win = window.open('', '_blank');
     const cardsHtml = list.map((s, idx) => {
       const parentLoginUrl = `${baseAppUrl}?parent=${encodeURIComponent(s['كود_الطالب'])}`;
       return `
       <div class="pair-container">
-        <!-- 1. بطاقة الطالب الرسمية (CR80: 85.6mm x 54mm) -->
         <div class="pvc-card stu-theme">
           <div class="card-header-band">
-            <div class="logo-circle">م</div>
+            ${logoHTML}
             <div class="header-titles">
               <div class="inst-title">مؤسسة مرمرة التعليمية</div>
               <div class="inst-addr">مارع - مقابل حديقة الخطيب</div>
@@ -1791,10 +1954,9 @@
           </div>
         </div>
 
-        <!-- 2. بطاقة ولي الأمر المرافقة أسفلها مباشرة بباركود QR للدخول لملف الابن -->
         <div class="pvc-card parent-theme">
           <div class="card-header-band parent-band">
-            <div class="logo-circle gold-circle">م</div>
+            ${parentLogoHTML}
             <div class="header-titles">
               <div class="inst-title">مؤسسة مرمرة التعليمية</div>
               <div class="inst-addr">بوابة متابعة ولي الأمر الذكية</div>
@@ -1834,123 +1996,56 @@
           @page { size: A4 portrait; margin: 8mm; }
           * { box-sizing: border-box; font-family: 'Cairo', Tahoma, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
           body { margin: 0; background: #fff; }
-          .sheet-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 92mm);
-            justify-content: center;
-            gap: 6mm;
-          }
+          .sheet-grid { display: grid; grid-template-columns: repeat(2, 92mm); justify-content: center; gap: 6mm; }
           .pair-container {
-            border: 1px dashed #94A3B8;
-            border-radius: 4mm;
-            padding: 2.5mm;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3mm;
-            page-break-inside: avoid;
-            background: #F8FAFC;
+            border: 1px dashed #94A3B8; border-radius: 4mm; padding: 2.5mm;
+            display: flex; flex-direction: column; align-items: center; gap: 3mm;
+            page-break-inside: avoid; background: #F8FAFC;
           }
           .pvc-card {
-            width: 85.6mm;
-            height: 54mm;
-            border-radius: 3.2mm;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            background: #FFFFFF;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-            position: relative;
+            width: 85.6mm; height: 54mm; border-radius: 3.2mm; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: space-between;
+            background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.12); position: relative;
           }
           .stu-theme { border: 1.5px solid #0F2942; }
           .parent-theme { border: 1.5px solid #00A896; }
-
           .card-header-band {
             background: linear-gradient(90deg, #0F2942 0%, #183d61 100%);
-            color: #FFFFFF;
-            padding: 1.8mm 3mm;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 2px solid #00A896;
+            color: #FFFFFF; padding: 1.8mm 3mm; display: flex; align-items: center;
+            justify-content: space-between; border-bottom: 2px solid #00A896;
           }
-          .parent-band {
-            background: linear-gradient(90deg, #00A896 0%, #028090 100%);
-            border-bottom: 2px solid #0F2942;
-          }
+          .parent-band { background: linear-gradient(90deg, #00A896 0%, #028090 100%); border-bottom: 2px solid #0F2942; }
+          .logo-img { width: 7.5mm; height: 7.5mm; border-radius: 50%; object-fit: cover; background: #fff; padding: 0.5mm; flex-shrink: 0; }
           .logo-circle {
-            width: 7mm;
-            height: 7mm;
-            border-radius: 50%;
-            background: #00A896;
-            color: #FFFFFF;
-            font-weight: 900;
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1.5px solid #FFFFFF;
-            flex-shrink: 0;
+            width: 7mm; height: 7mm; border-radius: 50%; background: #00A896; color: #FFFFFF;
+            font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid #FFFFFF; flex-shrink: 0;
           }
           .gold-circle { background: #0F2942; color: #D4AF37; border-color: #D4AF37; }
           .header-titles { flex: 1; padding: 0 2mm; text-align: right; }
           .inst-title { font-size: 10.5px; font-weight: 800; line-height: 1.2; }
           .inst-addr { font-size: 7.5px; color: #E2E8F0; line-height: 1.2; }
-          .role-pill {
-            font-size: 8.5px;
-            font-weight: 800;
-            padding: 0.6mm 2.2mm;
-            border-radius: 10px;
-            white-space: nowrap;
-          }
+          .role-pill { font-size: 8.5px; font-weight: 800; padding: 0.6mm 2.2mm; border-radius: 10px; white-space: nowrap; }
           .stu-pill { background: #00A896; color: #FFFFFF; }
           .parent-pill { background: #0F2942; color: #D4AF37; }
-
           .card-body-area {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 1.5mm 3mm;
-            flex: 1;
+            display: flex; align-items: center; justify-content: space-between; padding: 1.5mm 3mm; flex: 1;
             background: radial-gradient(circle at top left, rgba(0,168,150,0.06), transparent 60%);
           }
           .info-col { flex: 1; padding-left: 2mm; text-align: right; }
-          .person-name {
-            font-size: 12.5px;
-            font-weight: 900;
-            color: #0F2942;
-            margin-bottom: 1mm;
-            line-height: 1.25;
-          }
+          .person-name { font-size: 12.5px; font-weight: 900; color: #0F2942; margin-bottom: 1mm; line-height: 1.25; }
           .detail-row { font-size: 9px; color: #1E293B; line-height: 1.35; }
           .lbl { color: #64748B; font-weight: 600; }
           .code-highlight { color: #00A896; font-size: 10px; }
           .note-line { font-size: 7.5px; color: #028090; font-weight: 800; margin-top: 1mm; }
-
           .qr-col {
-            width: 16mm;
-            height: 16mm;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1.5px solid #0F2942;
-            border-radius: 2mm;
-            padding: 0.8mm;
-            background: #FFFFFF;
-            flex-shrink: 0;
+            width: 16mm; height: 16mm; display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid #0F2942; border-radius: 2mm; padding: 0.8mm; background: #FFFFFF; flex-shrink: 0;
           }
           .qr-box img, .qr-box canvas { width: 14mm !important; height: 14mm !important; }
-
           .card-footer-band {
-            background: #F8FAFC;
-            border-top: 1px solid #E2E8F0;
-            padding: 1mm 2mm;
-            text-align: center;
-            height: 11mm;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background: #F8FAFC; border-top: 1px solid #E2E8F0; padding: 1mm 2mm; text-align: center;
+            height: 11mm; display: flex; align-items: center; justify-content: center;
           }
           svg.bc { height: 9mm; max-width: 75mm; }
         </style>
@@ -1959,24 +2054,10 @@
         <div class="sheet-grid">${cardsHtml}</div>
         <script>
           document.querySelectorAll('.bc').forEach(el => {
-            JsBarcode(el, el.getAttribute('data-code'), {
-              format: "CODE128",
-              width: 1.6,
-              height: 20,
-              fontSize: 9,
-              margin: 0,
-              displayValue: true
-            });
+            JsBarcode(el, el.getAttribute('data-code'), { format: "CODE128", width: 1.6, height: 20, fontSize: 9, margin: 0, displayValue: true });
           });
           document.querySelectorAll('.qr-box').forEach(el => {
-            new QRCode(el, {
-              text: el.getAttribute('data-qr'),
-              width: 56,
-              height: 56,
-              colorDark: "#0F2942",
-              colorLight: "#FFFFFF",
-              correctLevel: QRCode.CorrectLevel.L
-            });
+            new QRCode(el, { text: el.getAttribute('data-qr'), width: 56, height: 56, colorDark: "#0F2942", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.L });
           });
           setTimeout(() => window.print(), 500);
         <\/script>
@@ -1985,7 +2066,17 @@
     `);
   }
 
+  function toggleHolidayMode() {
+    const isHoliday = document.getElementById('officialHolidayChk').checked;
+    document.getElementById('closeSessionBtn').disabled = isHoliday;
+    document.getElementById('barcodeInput').disabled = isHoliday;
+    document.getElementById('barcodeInput').placeholder = isHoliday ? "اليوم عطلة رسمية..." : "كود الطالب...";
+  }
+
   function processBarcodeScan(scannedCode = null) {
+    if (document.getElementById('officialHolidayChk')?.checked) {
+      return alert("🏖️ اليوم محدد كعطلة رسمية، لا يتم تسجيل حضور أو غياب.");
+    }
     const input = document.getElementById('barcodeInput');
     const code = (scannedCode || input.value).trim();
     input.value = '';
@@ -2050,6 +2141,9 @@
   }
 
   function closeSessionAndMarkAbsent() {
+    if (document.getElementById('officialHolidayChk')?.checked) {
+      return alert("🏖️ اليوم عطلة رسمية، لا يمكن تغييب الطلاب.");
+    }
     const selectedClass = document.getElementById('attClassFilter').value;
     const dateVal = document.getElementById('attDate').value || todayISO;
     const targets = selectedClass ? DB.students.filter(s => s['الصف_والشعبة'] === selectedClass) : DB.students;
@@ -2062,7 +2156,7 @@
         DB.attendance.unshift({
           'التاريخ': dateVal, 'الوقت': 'إغلاق', 'كود_الطالب': code,
           'اسم_الطالب': stu['اسم_الطالب'], 'الصف_والشعبة': stu['الصف_والشعبة'],
-          'الحالة': 'غائب', 'ملاحظة_الحصة': 'تغييب عند إغلاق الحصة'
+          'الحالة': 'غائب', 'ملاحظة_الحصة': 'تغييب يومي عند إغلاق الدوام'
         });
         const last3 = DB.attendance.filter(a => String(a['كود_الطالب']) === code).slice(0, 3);
         const isDropout = last3.length >= 3 && last3.every(r => r['الحالة'] === 'غائب');
@@ -2079,7 +2173,7 @@
     saveLocal();
     enqueueAction('recordAttendance', absentPayload, { date: dateVal });
     refreshUI();
-    alert(`تم إغلاق الحصة وتغييب (${absentPayload.length}) طالب.`);
+    alert(`تم إغلاق الدوام اليومي وتغييب (${absentPayload.length}) طالب.`);
   }
 
   function renderTodayAttendance() {
@@ -2130,6 +2224,7 @@
         th { background: #0F2942; color: #fff; }
       </style></head><body>
       <div class="hdr">
+        ${BRANDING.logoUrl ? `<img src="${BRANDING.logoUrl}" style="max-height:55px; margin-bottom:5px;"><br>` : ''}
         <h2 style="margin:0; color:#0F2942;">مؤسسة مرمرة التعليمية</h2>
         <p style="margin:4px 0;">كشف الغياب اليومي الرسمي | التاريخ: <strong>${dateVal}</strong></p>
       </div>
@@ -2141,7 +2236,7 @@
       </table>
       <div style="display:flex; justify-content:space-between; font-weight:bold; margin-top:30px;">
         <span>مشرف الدوام: __________________</span>
-        <span>مدير المدرسة: أ. عبدالقادر الخطيب</span>
+        <span>مدير المدرسة: أ. عبدالقادر الخطيب ${BRANDING.signUrl ? `<br><img src="${BRANDING.signUrl}" style="max-height:45px;">` : ''}</span>
       </div>
       <script>window.print();<\/script></body></html>
     `);
@@ -2166,8 +2261,8 @@
         <div class="form-grid" style="margin-bottom:0;">
           <div class="form-group"><label>اسم المعلم *</label><input type="text" class="t-name" placeholder="أ. محمد..."></div>
           <div class="form-group"><label>المادة *</label><input type="text" class="t-subject" placeholder="علوم / رياضيات..."></div>
-          <div class="form-group"><label>أيام الدوام</label><input type="text" class="t-days" placeholder="سبت - اثنين - أربعاء"></div>
-          <div class="form-group"><label>الساعة / الوقت</label><input type="text" class="t-time" placeholder="10:00 صباحاً"></div>
+          <div class="form-group"><label>أيام الدوام</label><input type="text" class="t-days" placeholder="كامل الأسبوع"></div>
+          <div class="form-group"><label>الساعة / الحصة</label><input type="text" class="t-time" placeholder="الحصة الأولى 8:30"></div>
           <div class="form-group"><label>نظام الراتب</label><select class="t-sal-type"><option value="شهري">راتب شهري ثابت</option><option value="بالحصة">أجر بالحصة</option></select></div>
           <div class="form-group"><label>القيمة ($)</label><input type="number" class="t-sal-amount" value="0"></div>
         </div>
@@ -2193,6 +2288,7 @@
   function saveGroup() {
     const code = document.getElementById('grpCode').value.trim();
     const className = document.getElementById('grpClass').value.trim();
+    const capacity = Number(document.getElementById('grpCapacity').value || 25);
     if (!code) return alert("يرجى إدخال كود أو رقم المجموعة!");
 
     const rows = document.querySelectorAll('#groupTeachersContainer .teacher-row-box');
@@ -2211,12 +2307,12 @@
         const dup = DB.groups.some(g => String(g['كود_المجموعة']) === code && String(g['اسم_المعلم']) === teacher && String(g['المادة']) === subject);
         if (dup) { skipped++; return; }
 
-        const item = { code, teacher, subject, className, days, time, salaryType, salaryAmount };
+        const item = { code, teacher, subject, className, days, time, salaryType, salaryAmount, capacity };
         batch.push(item);
         DB.groups.push({
           'كود_المجموعة': code, 'اسم_المعلم': teacher, 'المادة': subject,
           'الصف_والشعبة': className, 'أيام_الدوام': days, 'الساعة': time,
-          'نظام_الراتب': salaryType, 'قيمة_الراتب_أو_الحصة': salaryAmount
+          'نظام_الراتب': salaryType, 'قيمة_الراتب_أو_الحصة': salaryAmount, 'السعة_القصوى': capacity
         });
       }
     });
@@ -2230,6 +2326,38 @@
       renderGroupsTable();
     }
     alert(`✅ تم حفظ (${batch.length}) معلم في المجموعة (${code})!\n${skipped > 0 ? `⚠️ تم منع تكرار (${skipped}) سجل موجود مسبقاً.` : ''}`);
+  }
+
+  function createTeacherAccountQuick(idx) {
+    const g = DB.groups[idx];
+    if (!g) return;
+    const teacherName = String(g['اسم_المعلم'] || '').trim();
+    const subject = String(g['المادة'] || '').trim();
+
+    const existing = DB.users.find(u => String(u.fullName).trim() === teacherName);
+    if (existing) {
+      return alert(`ℹ️ المعلم "${teacherName}" لديه حساب مسجل مسبقاً:\nاسم المستخدم: ${existing.username}\nالصلاحية: ${existing.role}`);
+    }
+
+    const randomNum = Math.floor(100 + Math.random() * 900);
+    const uname = "teacher_" + randomNum;
+    const pass = String(Math.floor(100000 + Math.random() * 900000));
+
+    const userObj = {
+      username: uname,
+      password: pass,
+      fullName: teacherName,
+      role: 'معلم',
+      subjectOrGroup: subject
+    };
+
+    DB.users.push({ username: uname, role: 'معلم', fullName: teacherName, subjectOrGroup: subject });
+    saveLocal();
+    enqueueAction('manageUser', userObj);
+    flushSyncQueue(true);
+    renderSystemUsersTable();
+
+    alert(`🔑 تم توليد حساب دخول للمعلم بنجاح!\n\nالاسم: ${teacherName}\nالمادة: ${subject}\nاسم المستخدم: ${uname}\nكلمة المرور: ${pass}\n\n(انسخ هذه البيانات وأرسلها للمعلم ليرصد درجات طلابه)`);
   }
 
   function payTeacherFromGroup(idx) {
@@ -2259,21 +2387,27 @@
     const codeFilter = document.getElementById('grpCodeFilter')?.value || '';
 
     document.getElementById('groupsTableBody').innerHTML = DB.groups.map((g, idx) => {
-      const matchCode = !codeFilter || String(g['كود_المجموعة']) === codeFilter;
-      const matchQ = !q || String(g['كود_المجموعة'] || '').toLowerCase().includes(q) ||
+      const grpCode = String(g['كود_المجموعة'] || '');
+      const matchCode = !codeFilter || grpCode === codeFilter;
+      const matchQ = !q || grpCode.toLowerCase().includes(q) ||
                     String(g['اسم_المعلم'] || '').toLowerCase().includes(q) ||
                     String(g['المادة'] || '').toLowerCase().includes(q);
       if (!matchCode || !matchQ) return '';
+
+      const cap = Number(g['السعة_القصوى'] || 25);
+      const enrolled = DB.students.filter(s => String(s['كود_المجموعة']) === grpCode).length;
+
       return `
         <tr>
-          <td><span class="badge badge-info">${g['كود_المجموعة'] || '-'}</span></td>
+          <td><span class="badge badge-info">${grpCode || '-'}</span></td>
+          <td><span class="badge ${enrolled >= cap ? 'badge-danger' : 'badge-success'}">${enrolled} / ${cap}</span></td>
           <td>${g['الصف_والشعبة'] || '-'}</td>
           <td><strong>${g['اسم_المعلم']}</strong></td>
           <td>${g['المادة'] || '-'}</td>
-          <td>${g['أيام_الدوام'] || '-'}</td>
-          <td>${g['الساعة'] || '-'}</td>
+          <td>${g['أيام_الدوام'] || '-'} (${g['الساعة'] || '-'})</td>
           <td>${g['قيمة_الراتب_أو_الحصة'] || 0} $ (${g['نظام_الراتب'] || 'شهري'})</td>
           <td style="display:flex; gap:4px;">
+            <button class="btn btn-primary btn-sm" onclick="createTeacherAccountQuick(${idx})" title="توليد حساب دخول للمعلم">🔑</button>
             <button class="btn btn-gold btn-sm" onclick="payTeacherFromGroup(${idx})" title="صرف راتب المعلم">💵</button>
             <button class="btn btn-danger btn-sm" onclick="deleteGroupEntry(${idx})" title="حذف">🗑️</button>
           </td>
@@ -2282,7 +2416,57 @@
     }).join('');
   }
 
+  // طباعة التقرير الشامل للمجموعة (الطلاب + الحضور + الدرجات + المالية)
+  function printGroupComprehensiveReport() {
+    const grpCode = document.getElementById('grpCodeFilter')?.value || '';
+    if (!grpCode) return alert("يرجى اختيار كود المجموعة من قائمة الفلترة أولاً!");
+
+    const stuList = DB.students.filter(s => String(s['كود_المجموعة']) === grpCode);
+    if (!stuList.length) return alert("لا يوجد طلاب مسجلون في هذه المجموعة!");
+
+    const teachers = DB.groups.filter(g => String(g['كود_المجموعة']) === grpCode);
+    const win = window.open('', '_blank');
+    win.document.write(`
+      <html dir="rtl"><head><title>التقرير الشامل للمجموعة ${grpCode}</title>
+      <style>
+        body { font-family: Tahoma, sans-serif; padding: 20px; }
+        .hdr { text-align: center; border-bottom: 2px solid #0F2942; padding-bottom: 10px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px; }
+        th, td { border: 1px solid #0F2942; padding: 6px; text-align: right; }
+        th { background: #0F2942; color: #fff; }
+      </style></head><body>
+      <div class="hdr">
+        ${BRANDING.logoUrl ? `<img src="${BRANDING.logoUrl}" style="max-height:55px; margin-bottom:5px;"><br>` : ''}
+        <h2 style="margin:0; color:#0F2942;">مؤسسة مرمرة التعليمية - التقرير الشامل للمجموعة (${grpCode})</h2>
+        <p style="margin:4px 0;">الصف: <strong>${stuList[0]['الصف_والشعبة']}</strong> | عدد الطلاب: <strong>${stuList.length}</strong> | التاريخ: ${todayISO}</p>
+      </div>
+      <p><strong>الهيئة التدريسية للمجموعة:</strong> ${teachers.map(t => `${t['اسم_المعلم']} (${t['المادة']})`).join(' - ')}</p>
+      <table>
+        <thead><tr><th>#</th><th>الكود</th><th>اسم الطالب</th><th>أيام الغياب</th><th>عدد الامتحانات</th><th>الصافي المطلوب</th><th>المدفوع</th><th>المتبقي</th></tr></thead>
+        <tbody>
+          ${stuList.map((s, i) => {
+            const abs = DB.attendance.filter(a => String(a['كود_الطالب']) === String(s['كود_الطالب']) && a['الحالة'] === 'غائب').length;
+            const exCount = DB.exams.filter(e => String(e['كود_الطالب']) === String(s['كود_الطالب'])).length;
+            return `<tr>
+              <td>${i + 1}</td><td>${s['كود_الطالب']}</td><td><strong>${s['اسم_الطالب']}</strong></td>
+              <td>${abs}</td><td>${exCount}</td><td>${s['الصافي_المطلوب'] || s['إجمالي_القسط']}$</td>
+              <td>${s['المدفوع']}$</td><td style="color:#DC2626; font-weight:bold;">${s['المتبقي']}$</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      <div style="display:flex; justify-content:space-between; font-weight:bold; margin-top:25px;">
+        <span>الإدارة والمحاسبة</span>
+        <span>مدير المؤسسة: أ. عبدالقادر الخطيب ${BRANDING.signUrl ? `<br><img src="${BRANDING.signUrl}" style="max-height:45px;">` : ''}</span>
+      </div>
+      <script>window.print();<\/script></body></html>
+    `);
+  }
+
   function addGradeRow() {
+    if (BRANDING.gradesLocked && currentUser.role !== 'مدير عام') {
+      return alert("🔒 رصد الدرجات مقفل حالياً من قبل المدير العام.");
+    }
     const code = document.getElementById('gradeStuCode').value.trim();
     const score = Number(document.getElementById('gradeScore').value);
     const maxScore = Number(document.getElementById('examMax').value || 100);
@@ -2316,6 +2500,9 @@
   }
 
   function submitAllGrades() {
+    if (BRANDING.gradesLocked && currentUser.role !== 'مدير عام') {
+      return alert("🔒 رصد الدرجات مقفل حالياً من قبل المدير العام.");
+    }
     if (!tempGrades.length) return;
     tempGrades.forEach(g => {
       DB.exams.push({
@@ -2328,7 +2515,45 @@
     enqueueAction('addExamGrades', tempGrades);
     tempGrades = [];
     document.getElementById('tempGradesBody').innerHTML = '';
+    renderSavedExamsTable();
     alert("✅ تم حفظ الدرجات!");
+  }
+
+  function renderSavedExamsTable() {
+    const tbody = document.getElementById('savedExamsBody');
+    if (!tbody) return;
+    const q = (document.getElementById('examLogSearch')?.value || '').toLowerCase();
+    const filtered = DB.exams.filter(e =>
+      !q || String(e['اسم_الطالب']).toLowerCase().includes(q) ||
+      String(e['المادة']).toLowerCase().includes(q) ||
+      String(e['اسم_الامتحان']).toLowerCase().includes(q) ||
+      String(e['كود_الطالب']).includes(q)
+    );
+
+    tbody.innerHTML = filtered.slice(-50).reverse().map((e, idx) => `
+      <tr>
+        <td>${e['اسم_الامتحان']}</td>
+        <td>${e['المادة']}</td>
+        <td>${e['كود_الطالب']}</td>
+        <td><strong>${e['اسم_الطالب']}</strong></td>
+        <td><strong>${e['الدرجة']}</strong> / ${e['الدرجة_العظمى']}</td>
+        <td><span class="badge badge-info">${e['التقييم'] || '-'}</span></td>
+        <td>${e['التاريخ']}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteSavedGrade('${e['كود_الطالب']}', '${e['اسم_الامتحان']}', '${e['المادة']}', '${e['اسم_الطالب']}')">🗑️</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="8" style="text-align:center;">لا توجد درجات مسجلة</td></tr>';
+  }
+
+  function deleteSavedGrade(studentCode, examName, subject, studentName) {
+    if (BRANDING.gradesLocked && currentUser.role !== 'مدير عام') {
+      return alert("🔒 الدرجات مقفلة حالياً من قبل المدير العام ولا يمكن حذفها.");
+    }
+    if (!confirm(`هل تريد حذف درجة الطالب "${studentName}" في امتحان "${examName}" (${subject})؟`)) return;
+    const idx = DB.exams.findIndex(e => String(e['كود_الطالب']) === String(studentCode) && String(e['اسم_الامتحان']) === String(examName) && String(e['المادة']) === String(subject));
+    if (idx >= 0) DB.exams.splice(idx, 1);
+    saveLocal();
+    enqueueAction('deleteExamGrade', { studentCode, examName, subject, studentName });
+    renderSavedExamsTable();
   }
 
   function printBatchCertificates() {
@@ -2346,6 +2571,7 @@
       return `
         <div class="cert-box">
           <div style="text-align:center; border-bottom:2px solid #0F2942; padding-bottom:8px; margin-bottom:10px;">
+            ${BRANDING.logoUrl ? `<img src="${BRANDING.logoUrl}" style="max-height:50px; margin-bottom:4px;"><br>` : ''}
             <h2 style="margin:0; color:#0F2942;">مؤسسة مرمرة التعليمية</h2>
             <p style="margin:3px 0; color:#00A896; font-weight:bold;">كشف التقييم الأكاديمي والسلوكي الشهري</p>
           </div>
@@ -2360,9 +2586,9 @@
               ${stuExams.map(e => `<tr><td style="border:1px solid #ccc;padding:5px;">${e['اسم_الامتحان']}</td><td style="border:1px solid #ccc;padding:5px;">${e['المادة']}</td><td style="border:1px solid #ccc;padding:5px;">${e['الدرجة']}</td><td style="border:1px solid #ccc;padding:5px;">${e['الدرجة_العظمى']}</td><td style="border:1px solid #ccc;padding:5px;">${e['التقييم']}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:8px;">لا توجد امتحانات مسجلة</td></tr>'}
             </tbody>
           </table>
-          <div style="margin-top:15px; display:flex; justify-content:space-between; font-size:13px;">
+          <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center; font-size:13px;">
             <span>الذمم المتبقية: <strong>${stu['المتبقي'] || 0} $</strong></span>
-            <span>مدير المؤسسة: أ. عبدالقادر الخطيب</span>
+            <span>مدير المؤسسة: أ. عبدالقادر الخطيب ${BRANDING.signUrl ? `<br><img src="${BRANDING.signUrl}" style="max-height:45px;">` : ''}</span>
           </div>
         </div>
       `;
@@ -2424,8 +2650,11 @@
         .row { display: flex; justify-content: space-between; margin: 10px 0; border-bottom: 1px dashed #CBD5E1; padding-bottom: 6px; font-size: 14px; }
       </style></head><body>
       <div class="rec-box">
-        <h2 style="text-align:center; color:#0F2942; margin:0;">مؤسسة مرمرة التعليمية</h2>
-        <p style="text-align:center; color:#00A896; font-weight:bold; margin:4px 0 15px;">إيصال قبض مالي رسمي (${recId})</p>
+        <div style="text-align:center;">
+          ${BRANDING.logoUrl ? `<img src="${BRANDING.logoUrl}" style="max-height:50px; margin-bottom:4px;"><br>` : ''}
+          <h2 style="color:#0F2942; margin:0;">مؤسسة مرمرة التعليمية</h2>
+          <p style="color:#00A896; font-weight:bold; margin:4px 0 15px;">إيصال قبض مالي رسمي (${recId})</p>
+        </div>
         <div class="row"><span>التاريخ:</span><strong>${todayISO}</strong></div>
         <div class="row"><span>اسم الطالب:</span><strong>${stu['اسم_الطالب']} (${stu['كود_الطالب']})</strong></div>
         <div class="row"><span>الصف:</span><strong>${stu['الصف_والشعبة']}</strong></div>
@@ -2448,11 +2677,37 @@
     const amount = Number(document.getElementById('expAmount').value);
     if (!desc || amount <= 0) return alert("يرجى إدخال البيان والمبلغ!");
 
-    DB.expenses.unshift({ 'التاريخ': todayISO, 'النوع': type, 'البيان_والتفاصيل': desc, 'المبلغ': amount, 'المستفيد': beneficiary });
+    const vId = "EXP-" + Math.floor(100000 + Math.random() * 900000);
+    DB.expenses.unshift({ 'رقم_السند': vId, 'التاريخ': todayISO, 'النوع': type, 'البيان_والتفاصيل': desc, 'المبلغ': amount, 'المستفيد': beneficiary });
     saveLocal();
-    enqueueAction('addExpense', { date: todayISO, type, desc, beneficiary, amount });
+    enqueueAction('addExpense', { voucherId: vId, date: todayISO, type, desc, beneficiary, amount });
     refreshUI();
     alert("✅ تم تسجيل سند الصرف!");
+  }
+
+  function deletePaymentRecord(recId) {
+    if (!confirm(`هل أنت متأكد من حذف إيصال القبض (${recId})؟ سيتم إعادة المبلغ إلى ذمم الطالب.`)) return;
+    const idx = DB.finance.findIndex(f => String(f['رقم_الإيصال']) === String(recId));
+    if (idx >= 0) {
+      const rec = DB.finance[idx];
+      const stu = DB.students.find(s => String(s['كود_الطالب']) === String(rec['كود_الطالب']));
+      if (stu) {
+        stu['المدفوع'] = Math.max(0, Number(stu['المدفوع'] || 0) - Number(rec['المبلغ_المدفوع'] || 0));
+        stu['المتبقي'] = Number(stu['الصافي_المطلوب'] || stu['إجمالي_القسط'] || 0) - stu['المدفوع'];
+      }
+      DB.finance.splice(idx, 1);
+    }
+    saveLocal();
+    enqueueAction('deletePayment', {}, { receiptId: recId });
+    refreshUI();
+  }
+
+  function deleteExpenseRecord(voucherId) {
+    if (!confirm(`هل أنت متأكد من حذف سند الصرف (${voucherId})؟`)) return;
+    DB.expenses = DB.expenses.filter(x => String(x['رقم_السند']) !== String(voucherId));
+    saveLocal();
+    enqueueAction('deleteExpense', {}, { voucherId });
+    refreshUI();
   }
 
   function renderFinanceHistory() {
@@ -2463,25 +2718,27 @@
     if (!thead || !tbody) return;
 
     if (type === 'payments') {
-      thead.innerHTML = '<tr><th>الإيصال</th><th>التاريخ</th><th>الكود</th><th>الطالب</th><th>المبلغ</th><th>المتبقي</th><th>الطريقة</th></tr>';
+      thead.innerHTML = '<tr><th>الإيصال</th><th>التاريخ</th><th>الكود</th><th>الطالب</th><th>المبلغ</th><th>المتبقي</th><th>الطريقة</th><th>حذف</th></tr>';
       const list = DB.finance.filter(f => !q || String(f['اسم_الطالب']).toLowerCase().includes(q) || String(f['كود_الطالب']).includes(q));
       tbody.innerHTML = list.map(f => `
         <tr>
           <td>${f['رقم_الإيصال'] || '-'}</td><td>${f['التاريخ']}</td><td>${f['كود_الطالب']}</td>
           <td><strong>${f['اسم_الطالب']}</strong></td><td style="color:var(--success); font-weight:bold;">${f['المبلغ_المدفوع']} $</td>
           <td>${f['المتبقي_بعد_الدفع']} $</td><td>${f['طريقة_الدفع']}</td>
+          <td>${f['رقم_الإيصال'] ? `<button class="btn btn-danger btn-sm" onclick="deletePaymentRecord('${f['رقم_الإيصال']}')">🗑️</button>` : '-'}</td>
         </tr>
-      `).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد مقبوضات</td></tr>';
+      `).join('') || '<tr><td colspan="8" style="text-align:center;">لا توجد مقبوضات</td></tr>';
     } else {
-      thead.innerHTML = '<tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المستفيد</th><th>المبلغ</th></tr>';
+      thead.innerHTML = '<tr><th>السند</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المستفيد</th><th>المبلغ</th><th>حذف</th></tr>';
       const list = DB.expenses.filter(x => !q || String(x['البيان_والتفاصيل']).toLowerCase().includes(q) || String(x['المستفيد']).toLowerCase().includes(q));
       tbody.innerHTML = list.map(x => `
         <tr>
-          <td>${x['التاريخ']}</td><td><span class="badge badge-warning">${x['النوع']}</span></td>
+          <td>${x['رقم_السند'] || '-'}</td><td>${x['التاريخ']}</td><td><span class="badge badge-warning">${x['النوع']}</span></td>
           <td>${x['البيان_والتفاصيل']}</td><td>${x['المستفيد'] || '-'}</td>
           <td style="color:var(--danger); font-weight:bold;">${x['المبلغ']} $</td>
+          <td>${x['رقم_السند'] ? `<button class="btn btn-danger btn-sm" onclick="deleteExpenseRecord('${x['رقم_السند']}')">🗑️</button>` : '-'}</td>
         </tr>
-      `).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد مصاريف</td></tr>';
+      `).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد مصاريف</td></tr>';
     }
   }
 
@@ -2568,9 +2825,6 @@
     `;
   }
 
-  // =========================================================================
-  // بوابة ولي الأمر المعزولة: مسح باركود QR المربع + الدخول وحفظ الجلسة
-  // =========================================================================
   function toggleParentQrScanner() {
     const el = document.getElementById('parentQrReader');
     if (el.style.display === 'block') {
@@ -2676,7 +2930,7 @@
     } else if (type === 'due') {
       rows = DB.students.filter(s => Number(s['المتبقي'] || 0) > 0).map(s => ({
         name: s['اسم_الطالب'], phone: s['رقم_ولي_الأمر'],
-        msg: `السلام عليكم ولي أمر الطالب ${s['اسم_الطالب']}، نذكركم بوجود قسط مستحق بقيمة ${s['المتبقي']}$. يمكنكم التسديد في الإدارة أو عبر شام كاش. مؤسسة مرمرة التعليمية.`
+        msg: buildShamCashMsg(s)
       }));
     }
     tbody.innerHTML = rows.map(r => `
@@ -2702,10 +2956,37 @@
       role: document.getElementById('usrRole').value,
       subjectOrGroup: document.getElementById('usrSubjectOrGroup').value.trim()
     };
-    if (!u.username || !u.password || !u.fullName) return alert("يرجى تعبئة جميع الحقول المطلوبة!");
+    if (!u.username || !u.fullName) return alert("يرجى تعبئة اسم المستخدم والاسم الكامل!");
+    const idx = DB.users.findIndex(x => String(x.username) === u.username);
+    if (idx >= 0) DB.users[idx] = u; else DB.users.push(u);
+    saveLocal();
     enqueueAction('manageUser', u);
     flushSyncQueue(true);
+    renderSystemUsersTable();
     alert("✅ تم حفظ الحساب وصلاحياته بنجاح!");
+  }
+
+  function deleteSystemUser(username) {
+    if (username === 'admin') return alert("لا يمكن حذف حساب المدير العام الأساسي!");
+    if (!confirm(`هل تريد حذف حساب المستخدم (${username})؟`)) return;
+    DB.users = DB.users.filter(u => String(u.username) !== String(username));
+    saveLocal();
+    enqueueAction('deleteUser', {}, { username });
+    renderSystemUsersTable();
+  }
+
+  function renderSystemUsersTable() {
+    const tbody = document.getElementById('systemUsersTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = (DB.users || []).map(u => `
+      <tr>
+        <td><strong>${u.username}</strong></td>
+        <td>${u.fullName}</td>
+        <td><span class="badge badge-info">${u.role}</span></td>
+        <td>${u.subjectOrGroup || '-'}</td>
+        <td>${u.username !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteSystemUser('${u.username}')">🗑️</button>` : 'محمي'}</td>
+      </tr>
+    `).join('');
   }
 
   function renderAuditTable() {
