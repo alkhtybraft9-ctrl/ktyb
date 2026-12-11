@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0F2942" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>مؤسسة مرمرة التعليمية | المنظومة الذكية المتكاملة v8.5</title>
+  <title>مؤسسة مرمرة التعليمية | المنظومة الذكية المتكاملة v9.0</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -287,7 +287,7 @@
       <p id="loginStatus" style="color:var(--navy); margin-top:12px; font-weight:700; font-size:13px; text-align:center;"></p>
     </div>
 
-    <!-- ب. بوابة ولي الأمر المؤمّنة (تعمل برمز الدخول الفريد أو مسح الباركود المربع QR) -->
+    <!-- ب. بوابة ولي الأمر المؤمّنة (تعمل بالرمز البسيط الثابت أو مسح الباركود المربع QR) -->
     <div id="parentTab" style="display:none; text-align:right;">
       <div style="text-align:center;"><span class="portal-badge-header">👨‍👩‍👦 بوابة متابعة ولي الأمر الآمنة</span></div>
 
@@ -303,8 +303,8 @@
         <div id="parentQrReader" style="display:none; margin-bottom:12px; border-radius:10px; overflow:hidden;"></div>
 
         <div class="form-group">
-          <label>أو أدخل رمز الدخول السري الخاص بولي الأمر (المطبوع على البطاقة):</label>
-          <input type="text" id="parentStuCode" placeholder="مثلاً: MR7K92XP" style="text-transform:uppercase; font-weight:800; letter-spacing:1px;" onkeyup="if(event.key==='Enter') loadStructuredPortal('parent')">
+          <label>أو أدخل رمز الدخول (كود الطالب + آخر رقمين من هاتفك):</label>
+          <input type="text" id="parentStuCode" inputmode="numeric" placeholder="مثلاً: 100178" style="font-size:18px; font-weight:800; text-align:center; letter-spacing:2px;" onkeyup="if(event.key==='Enter') loadStructuredPortal('parent')">
         </div>
         <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:12px; cursor:pointer;">
           <input type="checkbox" id="rememberParentChk" checked style="width:16px; height:16px;">
@@ -316,7 +316,7 @@
       <div id="parentStructuredView" style="margin-top:10px;"></div>
     </div>
 
-    <!-- ج. بوابة الطالب المؤمّنة (تمنع الطالب من تخمين أكواد زملائه التسلسلية) -->
+    <!-- ج. بوابة الطالب المؤمّنة -->
     <div id="studentQuizTab" style="display:none; text-align:right;">
       <div style="text-align:center;"><span class="portal-badge-header">🎓 بوابة الطالب الذكية</span></div>
 
@@ -330,8 +330,8 @@
           <button type="button" class="btn btn-primary" style="width:100%; margin-bottom:10px;" onclick="toggleParentQrScanner('student')">📷 مسح باركود بطاقتي (QR)</button>
           <div id="studentQrReader" style="display:none; margin-bottom:12px; border-radius:10px; overflow:hidden;"></div>
           <div class="form-group">
-            <label>أو أدخل رمز الدخول السري المطبوع على بطاقتك:</label>
-            <input type="text" id="stuPortalCodeInput" placeholder="مثلاً: MR7K92XP" style="text-transform:uppercase; font-weight:800; letter-spacing:1px;" onkeyup="if(event.key==='Enter') loadStructuredPortal('student')">
+            <label>أو أدخل رمز الدخول المطبوع على بطاقتك (6 أرقام):</label>
+            <input type="text" id="stuPortalCodeInput" inputmode="numeric" placeholder="مثلاً: 100178" style="font-size:18px; font-weight:800; text-align:center; letter-spacing:2px;" onkeyup="if(event.key==='Enter') loadStructuredPortal('student')">
           </div>
           <button class="btn btn-navy" style="width:100%;" onclick="loadStructuredPortal('student')">🚀 عرض ملفي وسجلاتي</button>
         </div>
@@ -339,7 +339,7 @@
       </div>
 
       <div id="stuExamMode" style="display:none;">
-        <div class="form-group"><label>رمز الدخول السري المطبوع على بطاقتك</label><input type="text" id="quizStuCode" placeholder="مثلاً: MR7K92XP" style="text-transform:uppercase; font-weight:800;"></div>
+        <div class="form-group"><label>رمز الدخول المطبوع على بطاقتك</label><input type="text" id="quizStuCode" inputmode="numeric" placeholder="مثلاً: 100178" style="font-weight:800;"></div>
         <div class="form-group"><label>كود الاختبار الإلكتروني</label><input type="text" id="quizAccessCode" placeholder="أدخل كود الاختبار..."></div>
         <button class="btn btn-gold" style="width:100%;" onclick="startStudentOnlineQuiz()">🚀 بدء الاختبار الآن</button>
         <div id="onlineQuizRunner" style="margin-top:15px;"></div>
@@ -522,16 +522,13 @@
           <div class="form-group">
             <label>كود الطالب * (تلقائي للمعلمين)</label>
             <div style="display:flex; gap:5px;">
-              <input type="text" id="stuCode" placeholder="1001" style="flex:1; font-weight:800; color:var(--navy);">
+              <input type="text" id="stuCode" placeholder="1001" oninput="updateLivePinPreview()" style="flex:1; font-weight:800; color:var(--navy);">
               <button type="button" class="btn btn-gold btn-sm" onclick="setNextStudentCode()" title="توليد الكود التالي">🔄</button>
             </div>
           </div>
           <div class="form-group">
-            <label>رمز الدخول السري (للطالب وولي الأمر)</label>
-            <div style="display:flex; gap:5px;">
-              <input type="text" id="stuAccessToken" readonly style="flex:1; background:#F0FDF9; font-weight:800; color:var(--turquoise-dark); letter-spacing:1px;">
-              <button type="button" class="btn btn-navy btn-sm" onclick="regenerateTokenInput()" title="توليد رمز سري جديد">🔑</button>
-            </div>
+            <label>رمز الدخول (ثابت: الكود + آخر رقمين من الهاتف)</label>
+            <input type="text" id="stuAccessToken" readonly style="background:#F0FDF9; font-weight:900; color:var(--turquoise-dark); letter-spacing:1.5px; text-align:center;">
           </div>
           <div class="form-group"><label>اسم الطالب الكامل *</label><input type="text" id="stuName" placeholder="الاسم الثلاثي"></div>
           <div class="form-group"><label>الصف والشعبة *</label><input type="text" id="stuClass" placeholder="بكالوريا علمي - أ"></div>
@@ -541,7 +538,7 @@
               <option value="">-- اختر المجموعة (اختياري) --</option>
             </select>
           </div>
-          <div class="form-group"><label>واتساب ولي الأمر *</label><input type="text" id="stuPhone" placeholder="9639xxxxxxxx"></div>
+          <div class="form-group"><label>واتساب ولي الأمر *</label><input type="text" id="stuPhone" oninput="updateLivePinPreview()" placeholder="9639xxxxxxxx"></div>
           <div class="form-group"><label>القسط الأساسي ($)</label><input type="number" id="stuTotalFee" value="0"></div>
           <div class="form-group"><label>الخصم ($)</label><input type="number" id="stuDiscount" value="0"></div>
           <div class="form-group"><label>رسوم الباص ($)</label><input type="number" id="stuBusFee" value="0"></div>
@@ -579,7 +576,7 @@
         </div>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>الكود</th><th>الاسم</th><th>الصف</th><th>المجموعة</th><th>رمز الدخول السري</th><th>الصافي</th><th>المتبقي</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <thead><tr><th>الكود</th><th>الاسم</th><th>الصف</th><th>المجموعة</th><th>رمز الدخول الثابت</th><th>الصافي</th><th>المتبقي</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody id="studentsTableBody"></tbody>
           </table>
         </div>
@@ -985,19 +982,19 @@
   generateTeacherInputs();
   applyBrandingUI();
 
-  // توليد رمز دخول سري عشوائي غير قابل للتخمين
-  function generateAccessToken() {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let token = "MR";
-    for (let i = 0; i < 6; i++) {
-      token += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return token;
+  // دالة توليد الرمز الثابت والبسيط: كود الطالب + آخر رقمين من هاتف ولي الأمر (أو 59)
+  function computeStablePin(stuCode, phone) {
+    const cleanCode = String(stuCode || "").trim();
+    const digits = String(phone || "").replace(/\D/g, "");
+    const suffix = digits.length >= 2 ? digits.slice(-2) : "59";
+    return cleanCode ? (cleanCode + suffix) : "";
   }
 
-  function regenerateTokenInput() {
-    const el = document.getElementById('stuAccessToken');
-    if (el) el.value = generateAccessToken();
+  function updateLivePinPreview() {
+    const code = document.getElementById('stuCode')?.value || '';
+    const phone = document.getElementById('stuPhone')?.value || '';
+    const pinEl = document.getElementById('stuAccessToken');
+    if (pinEl) pinEl.value = computeStablePin(code, phone);
   }
 
   function cleanTimeDisplay(t) {
@@ -1099,7 +1096,7 @@
     alert(BRANDING.gradesLocked ? "🔒 تم قفل رصد وتعديل الدرجات عن المعلمين." : "🔓 تم فتح رصد الدرجات.");
   }
 
-  // التوجيه المعزول للبوابات عبر الرمز السري (Access Token)
+  // التوجيه المعزول للبوابات عبر الرمز الثابت
   window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const portalMode = params.get('portal');
@@ -1383,7 +1380,7 @@
       if (data.status === 'success') {
         DB.students = (data.students || []).map(s => ({
           ...s,
-          'رمز_الدخول': s['رمز_الدخول'] || generateAccessToken()
+          'رمز_الدخول': String(s['رمز_الدخول'] || '').replace(/^'/, '').trim() || computeStablePin(s['كود_الطالب'], s['رقم_ولي_الأمر'])
         }));
         DB.groups = data.groups || [];
         DB.attendance = data.attendance || [];
@@ -1511,7 +1508,7 @@
     });
     const codeInput = document.getElementById('stuCode');
     if (codeInput) codeInput.value = maxCode + 1;
-    regenerateTokenInput();
+    updateLivePinPreview();
   }
 
   function resetStudentForm() {
@@ -1601,11 +1598,11 @@
 
   function saveStudent() {
     const code = document.getElementById('stuCode').value.trim();
-    const accessToken = document.getElementById('stuAccessToken').value.trim() || generateAccessToken();
     const name = document.getElementById('stuName').value.trim();
     const className = document.getElementById('stuClass').value.trim();
     const groupCode = document.getElementById('stuGroupSelect').value.trim();
     const phone = document.getElementById('stuPhone').value.trim();
+    const accessToken = computeStablePin(code, phone);
     const totalFee = Number(document.getElementById('stuTotalFee').value || 0);
     const discount = Number(document.getElementById('stuDiscount').value || 0);
     const busFee = Number(document.getElementById('stuBusFee').value || 0);
@@ -1669,7 +1666,7 @@
     saveLocal();
     enqueueAction('addStudent', { code, accessToken, name, className, groupCode, phone, totalFee, discount, busFee, paidFee, dueDate, busLine });
     refreshUI();
-    alert(`✅ تم حفظ بيانات الطالب بنجاح!\nكود الطالب: ${code}\nرمز الدخول السري: ${accessToken}`);
+    alert(`✅ تم حفظ بيانات الطالب بنجاح!\nكود الطالب: ${code}\nرمز الدخول الثابت لولي الأمر: ${accessToken}`);
     resetStudentForm();
   }
 
@@ -1728,7 +1725,6 @@
         const paidFee = Number(r['المدفوع'] || 0);
         const dueDate = String(r['تاريخ_الاستحقاق'] || '').trim();
         const busLine = String(r['خط_الباص'] || '').trim();
-        const accessToken = String(r['رمز_الدخول'] || '').trim() || generateAccessToken();
 
         if (!name) continue;
 
@@ -1744,6 +1740,7 @@
           code = String(maxC + 1);
         }
 
+        const accessToken = computeStablePin(code, phone);
         const net = (totalFee - discount) + busFee;
         const due = net - paidFee;
 
@@ -1760,7 +1757,7 @@
       refreshUI();
       setNextStudentCode();
       e.target.value = '';
-      alert(`✅ تم استيراد (${added}) طالب جديد وتوليد رموز الدخول السرية لهم!\n${skipped > 0 ? `⚠️ تم تخطي (${skipped}) سجل مكرر.` : ''}`);
+      alert(`✅ تم استيراد (${added}) طالب جديد وتثبيت رموز الدخول الخاصة بهم!\n${skipped > 0 ? `⚠️ تم تخطي (${skipped}) سجل مكرر.` : ''}`);
     };
     reader.readAsBinaryString(file);
   }
@@ -1935,9 +1932,10 @@
     const statusFilter = document.getElementById('stuStatusFilter')?.value || '';
 
     return DB.students.filter(s => {
+      const pin = s['رمز_الدخول'] || computeStablePin(s['كود_الطالب'], s['رقم_ولي_الأمر']);
       const matchSearch = String(s['اسم_الطالب']).toLowerCase().includes(q) ||
                           String(s['كود_الطالب']).includes(q) ||
-                          String(s['رمز_الدخول'] || '').toLowerCase().includes(q) ||
+                          String(pin).includes(q) ||
                           String(s['رقم_ولي_الأمر'] || '').includes(q) ||
                           String(s['كود_المجموعة'] || '').toLowerCase().includes(q);
       const matchClass = !classFilter || s['الصف_والشعبة'] === classFilter;
@@ -1954,13 +1952,15 @@
     const filtered = getFilteredStudents();
     document.getElementById('filteredStuCount').textContent = filtered.length;
 
-    document.getElementById('studentsTableBody').innerHTML = filtered.map(s => `
+    document.getElementById('studentsTableBody').innerHTML = filtered.map(s => {
+      const stablePin = s['رمز_الدخول'] || computeStablePin(s['كود_الطالب'], s['رقم_ولي_الأمر']);
+      return `
       <tr>
         <td><strong>${s['كود_الطالب']}</strong></td>
         <td><a href="javascript:void(0)" style="color:var(--navy); font-weight:700;" onclick="openStudent360('${s['كود_الطالب']}')">${s['اسم_الطالب']}</a></td>
         <td>${s['الصف_والشعبة']}</td>
         <td>${s['كود_المجموعة'] ? `<span class="badge badge-info">مجموعة ${s['كود_المجموعة']}</span>` : '-'}</td>
-        <td><code style="background:#F0FDF9; color:var(--turquoise-dark); padding:2px 6px; border-radius:4px; font-weight:800;">${s['رمز_الدخول'] || '-'}</code></td>
+        <td><code style="background:#F0FDF9; color:var(--turquoise-dark); padding:2px 8px; border-radius:4px; font-weight:800; font-size:13px;">${stablePin}</code></td>
         <td>${s['الصافي_المطلوب'] || s['إجمالي_القسط']} $</td>
         <td style="color:${Number(s['المتبقي']) > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:700;">${s['المتبقي']} $</td>
         <td><span class="badge ${s['حالة_الطالب'] === 'منقطع' ? 'badge-danger' : 'badge-success'}">${s['حالة_الطالب'] || 'منتظم'}</span></td>
@@ -1970,7 +1970,7 @@
           <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s['كود_الطالب']}')" title="حذف الطالب">🗑️</button>
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="9" style="text-align:center;">لا توجد نتائج مطابقة للفلتر</td></tr>';
+    `}).join('') || '<tr><td colspan="9" style="text-align:center;">لا توجد نتائج مطابقة للفلتر</td></tr>';
   }
 
   function exportStudentsExcel() {
@@ -1985,6 +1985,7 @@
     const s = DB.students.find(st => String(st['كود_الطالب']) === String(code));
     if (!s) return;
 
+    const stablePin = s['رمز_الدخول'] || computeStablePin(s['كود_الطالب'], s['رقم_ولي_الأمر']);
     const atts = DB.attendance.filter(a => String(a['كود_الطالب']) === String(code));
     const exams = DB.exams.filter(e => String(e['كود_الطالب']) === String(code));
     const pays = DB.finance.filter(f => String(f['كود_الطالب']) === String(code));
@@ -1994,7 +1995,7 @@
     document.getElementById('mStuContent').innerHTML = `
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; background:#F8FAFC; padding:12px; border-radius:10px; margin-bottom:15px;">
         <div><strong>كود الطالب:</strong> ${s['كود_الطالب']}</div>
-        <div><strong>رمز الدخول السري:</strong> <span style="color:var(--turquoise-dark); font-weight:900;">${s['رمز_الدخول'] || '-'}</span></div>
+        <div><strong>رمز الدخول الثابت:</strong> <span style="color:var(--turquoise-dark); font-weight:900; font-size:15px;">${stablePin}</span></div>
         <div><strong>الصف:</strong> ${s['الصف_والشعبة']}</div>
         <div><strong>المجموعة:</strong> ${s['كود_المجموعة'] ? 'مجموعة ' + s['كود_المجموعة'] : 'غير محدد'}</div>
         <div><strong>ولي الأمر:</strong> ${s['رقم_ولي_الأمر'] || '-'}</div>
@@ -2085,7 +2086,6 @@
     closeStudentModal();
     editingStudentCode = String(s['كود_الطالب']);
     document.getElementById('stuCode').value = s['كود_الطالب'];
-    document.getElementById('stuAccessToken').value = s['رمز_الدخول'] || generateAccessToken();
     document.getElementById('stuName').value = s['اسم_الطالب'];
     document.getElementById('stuClass').value = s['الصف_والشعبة'];
     document.getElementById('stuGroupSelect').value = s['كود_المجموعة'] || '';
@@ -2096,6 +2096,7 @@
     document.getElementById('stuPaidFee').value = s['المدفوع'];
     document.getElementById('stuDueDate').value = s['تاريخ_الاستحقاق'] || '';
     document.getElementById('stuBusLine').value = s['خط_الباص'] || '';
+    updateLivePinPreview();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -2149,11 +2150,7 @@
     `);
   }
 
-  // =========================================================================
-  // تصميم البطاقة القياسي CR80 (85.6mm × 54mm)
-  // الباركود الطولي (Code-128) يحمل كود الطالب التسلسلي للمسح السريع في الإدارة
-  // الباركود المربع (QR) يحمل رمز الدخول السري الفريد (Access Token) لولي الأمر والطالب
-  // =========================================================================
+  // تصميم البطاقة القياسي CR80 (85.6mm × 54mm) مع الرمز الثابت البسيط
   function printBatchCardsA4(singleCode = null) {
     let list = singleCode
       ? DB.students.filter(s => String(s['كود_الطالب']) === String(singleCode))
@@ -2171,12 +2168,11 @@
 
     const win = window.open('', '_blank');
     const cardsHtml = list.map((s, idx) => {
-      const token = s['رمز_الدخول'] || generateAccessToken();
-      const parentLoginUrl = `${baseAppUrl}?parent=${encodeURIComponent(token)}`;
-      const studentPortalUrl = `${baseAppUrl}?student=${encodeURIComponent(token)}`;
+      const stablePin = s['رمز_الدخول'] || computeStablePin(s['كود_الطالب'], s['رقم_ولي_الأمر']);
+      const parentLoginUrl = `${baseAppUrl}?parent=${encodeURIComponent(stablePin)}`;
+      const studentPortalUrl = `${baseAppUrl}?student=${encodeURIComponent(stablePin)}`;
       return `
       <div class="pair-container">
-        <!-- بطاقة الطالب -->
         <div class="pvc-card stu-theme">
           <div class="card-header-band">
             ${logoHTML}
@@ -2192,7 +2188,7 @@
               <div class="person-name">${s['اسم_الطالب']}</div>
               <div class="detail-row"><span class="lbl">الصف:</span> <strong>${s['الصف_والشعبة']}</strong> ${s['كود_المجموعة'] ? '| مجموعة: <strong>' + s['كود_المجموعة'] + '</strong>' : ''}</div>
               <div class="detail-row"><span class="lbl">الباص:</span> <strong>${s['خط_الباص'] || 'بدون'}</strong> | <span class="lbl">الكود:</span> <strong>${s['كود_الطالب']}</strong></div>
-              <div class="detail-row"><span class="lbl">رمز الدخول:</span> <strong class="code-highlight" dir="ltr">${token}</strong></div>
+              <div class="detail-row"><span class="lbl">رمز الدخول:</span> <strong class="code-highlight" dir="ltr">${stablePin}</strong></div>
             </div>
             <div class="qr-col">
               <div class="qr-box" id="qr_stu_${idx}" data-qr="${studentPortalUrl}"></div>
@@ -2204,7 +2200,6 @@
           </div>
         </div>
 
-        <!-- بطاقة ولي الأمر المرافقة أسفلها مباشرة -->
         <div class="pvc-card parent-theme">
           <div class="card-header-band parent-band">
             ${parentLogoHTML}
@@ -2218,7 +2213,7 @@
           <div class="card-body-area">
             <div class="info-col">
               <div class="person-name" style="font-size:12px;">ولي أمر: ${s['اسم_الطالب']}</div>
-              <div class="detail-row"><span class="lbl">الصف:</span> <strong>${s['الصف_والشعبة']}</strong> | <span class="lbl">رمز الدخول:</span> <strong class="code-highlight" dir="ltr">${token}</strong></div>
+              <div class="detail-row"><span class="lbl">الصف:</span> <strong>${s['الصف_والشعبة']}</strong> | <span class="lbl">رمز الدخول:</span> <strong class="code-highlight" dir="ltr">${stablePin}</strong></div>
               <div class="detail-row"><span class="lbl">هاتف ولي الأمر:</span> <strong dir="ltr">${s['رقم_ولي_الأمر'] || '-'}</strong></div>
               <div class="note-line">📱 امسح الباركود المربع لفتح ملف ابنك وحفظ الدخول</div>
             </div>
@@ -2287,7 +2282,7 @@
           .person-name { font-size: 12.5px; font-weight: 900; color: #0F2942; margin-bottom: 1mm; line-height: 1.25; }
           .detail-row { font-size: 8.8px; color: #1E293B; line-height: 1.35; }
           .lbl { color: #64748B; font-weight: 600; }
-          .code-highlight { color: #00A896; font-size: 9.5px; letter-spacing: 0.5px; }
+          .code-highlight { color: #00A896; font-size: 10px; letter-spacing: 0.8px; }
           .note-line { font-size: 7.3px; color: #028090; font-weight: 800; margin-top: 1mm; }
           .qr-col {
             width: 16mm; height: 16mm; display: flex; align-items: center; justify-content: center;
@@ -3090,10 +3085,10 @@
   let activeExamStudent = null;
 
   async function startStudentOnlineQuiz() {
-    const stuToken = document.getElementById('quizStuCode').value.trim().toUpperCase();
+    const stuToken = document.getElementById('quizStuCode').value.trim();
     const quizCode = document.getElementById('quizAccessCode').value.trim();
     const box = document.getElementById('onlineQuizRunner');
-    if (!stuToken || !quizCode) return alert("أدخل رمز الدخول السري الخاص بك وكود الاختبار!");
+    if (!stuToken || !quizCode) return alert("أدخل رمز الدخول الخاص بك وكود الاختبار!");
 
     box.innerHTML = "جاري التحقق وتحميل الاختبار...";
     try {
@@ -3159,7 +3154,7 @@
   }
 
   // =========================================================================
-  // واجهة العرض المنظمة المؤمّنة برمز الدخول السري (Access Token)
+  // واجهة العرض المنظمة المؤمّنة بالرمز الثابت البسيط
   // =========================================================================
   function toggleParentQrScanner(portalType = 'parent') {
     const elId = portalType === 'parent' ? 'parentQrReader' : 'studentQrReader';
@@ -3229,10 +3224,10 @@
 
   async function loadStructuredPortal(mode, directToken = null) {
     const isParent = mode === 'parent';
-    const token = (directToken || (isParent ? document.getElementById('parentStuCode').value : document.getElementById('stuPortalCodeInput').value)).trim().toUpperCase();
+    const token = (directToken || (isParent ? document.getElementById('parentStuCode').value : document.getElementById('stuPortalCodeInput').value)).trim();
     const container = document.getElementById(isParent ? 'parentStructuredView' : 'studentStructuredView');
 
-    if (!token) return alert("يرجى إدخال رمز الدخول السري المطبوع على البطاقة أو مسح الباركود!");
+    if (!token) return alert("يرجى إدخال رمز الدخول المطبوع على البطاقة أو مسح الباركود!");
     container.innerHTML = "<p style='text-align:center; color:var(--navy); font-weight:bold;'>جاري التحقق من الرمز وتحميل البيانات...</p>";
 
     try {
